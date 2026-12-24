@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>远近与范围</title>
+<link rel="stylesheet" href="assets/base.css">
+<script src="assets/cardkit.js"></script>
+<script src="assets/blocks.js"></script>
+<script src="assets/depth.js"></script>
+</head>
+<body>
+<script>
+Card.render({
+  size: '3x4', style: 'swiss-mono', accent: '#B02E14', vars: '--title:112px',
+  kicker: '示例 · 钥匙管理', meta: '12',
+  title: '离库房越远，\n**拿到的越少**',
+  css: '.kick .meta{color:var(--ink)}.kick{border:0!important;padding:0!important}.title{margin-top:30px!important}.bd{margin:18px 0 18px!important}',
+  back: (k) => k.draw(k.w, k.h, k.halo(700, 560, 640, k.C.accent, .13)),
+  body: (k) => k.recede({ w: k.w, h: k.h,
+    near: { t: '库房', li: ['全部钥匙', '进货价', '供应商', '盘点表'], d: '只有店长能进\n每次开门都有记录' },
+    mid: { n: '当班', u: '柜台钥匙', t: '店员', d: '上班时领取\n下班时归还\n看不到进货价' },
+    far: { n: '单号', t: '骑手', d: '只在取货时有效，看不到顾客电话' },
+    aside: { t: '公开价目表', d: '贴在门口，谁都能看\n不属于保密范围' } }),
+  note: '圆的大小和浓淡表示能接触的范围，为示意。虚构场景。', brand: '示例',
+});
+</script>
+</body>
+</html>

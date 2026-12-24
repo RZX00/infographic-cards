@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>大数字与条形</title>
+<link rel="stylesheet" href="assets/base.css">
+<script src="assets/cardkit.js"></script>
+<script src="assets/blocks.js"></script>
+</head>
+<body>
+<script>
+Card.render({
+  size: '16x9', style: 'arch-cobalt', vars: '--title:54px',
+  kicker: '示例 · 三种送货方式', meta: 'FIG. 08',
+  title: '自己送最准时，**也最贵**', lede: '左边是总体准时率，右边按方式拆开。',
+  body: (k) => `<div class="row" style="justify-content:space-between;height:100%"><div style="width:560px" class="col"><h3 style="font-size:27px;line-height:38px">上月 600 单</h3>
+      <div style="margin:18px 0 0;font-size:168px;line-height:172px;font-weight:800;letter-spacing:-.03em;color:var(--text)">85.0%</div><p style="font-size:24px;line-height:36px;color:var(--body);margin:4px 0 16px">的订单在约定时间内送到</p>${k.share({ w: 560, h: 26, v: 85 })}
+      <div style="margin-top:auto">${k.stats([{ n: '600', t: '单' }, { n: '3', t: '种方式' }], 2)}</div></div><div style="width:2px;background:var(--line)"></div>
+    <div style="width:1130px">${k.bars({ w: 1130, h: k.h - 10, label: 150, hl: 0, rows: ['自己送', '同城跑腿', '快递'], panels: [{ t: '准时率', d: '按约定时间', v: [96, 88, 71] }, { t: '每单成本', d: '占货款比例', v: [31, 18, 9] }], digits: 0 })}</div></div>`,
+  note: '虚构场景，用于演示版式。', brand: '示例',
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>飞轮</title>
+<link rel="stylesheet" href="assets/base.css">
+<script src="assets/cardkit.js"></script>
+<script src="assets/blocks.js"></script>
+<script src="assets/depth.js"></script>
+<script src="assets/forms.js"></script>
+</head>
+<body>
+<script>
+Card.render({
+  size: '3x4', style: 'swiss-mono', accent: '#A8321A', vars: '--title:108px',
+  kicker: '示例 · 街角书店', meta: '17',
+  title: '不靠打折，\n**靠下一位读者**',
+  css: '.kick{border:0!important;padding:0!important}.kick .meta{color:var(--ink)}.title{margin-top:26px!important}.bd{margin:36px 0 26px!important}',
+  back: (k) => k.draw(k.w, k.h, k.halo(640, 660, 560, k.C.accent, .12)),
+  body: (k) => k.flywheel({ w: k.w, h: k.h, core: { t: '手写书评', d: '每转一圈\n墙上多几张' }, nodes: [
+    { t: '来逛', h: '有人推门', d: '先看墙，再看书' },
+    { t: '买走', h: '挑得更准', d: '书评比腰封好用' },
+    { t: '写评', hot: true, h: '读完写一张', d: '写了就能换一杯茶' },
+    { t: '上墙', h: '墙更值得看', d: '下一位因此多停一会儿' }] }),
+  note: '首尾相接的条件是书评确实让更多人停留；这一环断了，图就不成立。虚构场景。', brand: '示例',
+});
+</script>
+</body>
+</html>

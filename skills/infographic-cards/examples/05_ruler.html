@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>时间节奏</title>
+<link rel="stylesheet" href="assets/base.css">
+<script src="assets/cardkit.js"></script>
+<script src="assets/blocks.js"></script>
+</head>
+<body>
+<script>
+Card.render({
+  size: '3x4', style: 'system-slate', vars: '--title:80px',
+  kicker: '示例 / 学徒带教 21 天', meta: '05',
+  title: '最后一周，\n**师傅不插手**',
+  body: (k) => k.ruler({ w: k.w, h: k.h, days: 21, left: 128, phases: [
+    { h: 130, t: '到岗前：备好一张清单', html: '<p>工具、排班、师傅姓名，当天就能用</p>', cls: 'plain' },
+    { from: 0, to: 14, when: '第 1–2 周', t: '先跟着看，再带着做', cls: 'plain', html: '<ul><li>每天记一个没看懂的地方</li><li>自己上手，师傅只在旁边看</li></ul>' },
+    { from: 14, to: 21, last: true, when: '第 3 周', t: '独立做', cls: 'hotbox', html: '<ul><li>师傅只记录，不提醒</li></ul>' },
+    { h: 130, t: '判定：能否独立开班', html: '<p>达到就排班；达不到，回到第二周再来一遍</p>', cls: 'plain' },
+  ] }),
+  note: '虚构场景，用于演示版式。', brand: '示例',
+});
+</script>
+</body>
+</html>

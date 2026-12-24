@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>趋势曲线</title>
+<link rel="stylesheet" href="assets/base.css">
+<script src="assets/cardkit.js"></script>
+<script src="assets/blocks.js"></script>
+<script src="assets/depth.js"></script>
+<script src="assets/forms.js"></script>
+</head>
+<body>
+<script>
+Card.render({
+  size: '16x9', style: 'arch-cobalt', accent: '#8A4B08', vars: '--title:76px',
+  kicker: '示例 · 学陶艺', meta: '18',
+  title: '前十次看不出长进，**第十一次才拐弯**',
+  css: '.wide .hd{grid-template-columns:1fr!important;border:0!important;padding:0!important}.kick .meta{color:var(--ink)}.bd{margin:34px 0 20px!important}',
+  back: (k) => k.draw(k.w, k.h, k.halo(1420, 420, 560, k.C.accent, .12)),
+  body: (k) => k.curve({ w: k.w, h: k.h, shape: 's', axis: ['拉不成形', '想做什么做什么'],
+    zones: [{ t: '找手感', d: '第 1–10 次', span: 2 }, { t: '开窍', d: '第 11–20 次', span: 2 }, { t: '有自己的样子', d: '第 20 次以后', span: 1.4 }],
+    marks: [{ at: .16, t: '总是塌', d: '泥没有放在正中' }, { at: .5, t: '第一只立住的碗', d: '手肘抵住膝盖以后\n泥不再晃', hot: true }, { at: .9, t: '开始挑釉', d: '形不用再想了' }] }),
+  note: '曲线为示意，不对应测量数值。虚构场景。', brand: '示例',
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>分层架构</title>
+<link rel="stylesheet" href="assets/base.css">
+<script src="assets/cardkit.js"></script>
+<script src="assets/blocks.js"></script>
+</head>
+<body>
+<script>
+Card.render({
+  size: '16x9', style: 'arch-cobalt', vars: '--title:54px',
+  kicker: '示例 · 网店订货平台', meta: 'FIG. 01',
+  title: '两家店各管各的账，**订货走同一条总线**', lede: '门店之间没有上下级，只在总线上交换订单。',
+  body: (k) => k.strata({ w: k.w, h: k.h, heads: ['层', '订单怎么走', '这一层守什么'], rows: [
+    { n: 'L4', t: '门店', h: 1.15, kind: 'domains', gap: '互不\n隶属', items: [{ t: '甲店', d: '收银、库存、会员' }, { t: '乙店', d: '收银、库存、外卖' }], guard: { t: '数据主权', d: '原始账本不出门店' } },
+    { n: 'L3', t: '接入', h: 1, kind: 'link', items: [{ t: '小程序', d: '店员扫码即用' }, { t: '开放接口', d: '自有系统对接' }, { t: '表格导入', d: '不联网也能用' }], guard: { t: '身份核验', d: '每次请求都带店铺签名' } },
+    { n: 'L2', t: '总线', h: 1.75, kind: 'bus', name: '同一张订单', items: [{ t: '下单', d: '按序编号' }, { t: '调货', d: '点名到店' }, { t: '对账', d: '双方可导出' }], guard: { t: '最小权限', d: '只看得到自己参与的订单' } },
+    { n: 'L1', t: '底座', h: .9, kind: 'slab', items: [{ t: '操作留痕', d: '逐条可查' }, { t: '上线检查', d: '不合格不放行' }], guard: { t: '传输加密', d: '全程加密连接' } },
+  ] }),
+  note: '虚构场景，用于演示版式。', brand: '示例',
+});
+</script>
+</body>
+</html>

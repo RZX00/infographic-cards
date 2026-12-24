@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>权限递减</title>
+<link rel="stylesheet" href="assets/base.css">
+<script src="assets/cardkit.js"></script>
+<script src="assets/blocks.js"></script>
+</head>
+<body>
+<script>
+Card.render({
+  size: '3x4', style: 'swiss-mono', vars: '--title:116px', css: '.bd{margin-top:52px!important}',
+  kicker: '示例 · 资料分级', meta: '02',
+  title: '越往外发，\n带的越少',
+  body: (k) => k.descent({ w: k.w, h: k.h, steps: [
+    { size: 452, in: ['配方', '供货价', '会员名单', '门店账本'], inSize: 60, t: '店长', d: '能看到全部资料，\n改动需要留下原因。' },
+    { size: 224, pad: 26, in: ['排班', '库存'], inSize: 40, t: '店员', tag: '当班期间', d: '只看得到当班要用的两样，\n下班后自动收回。' },
+    { size: 96, in: '单号', inSize: 32, t: '骑手', tag: '本单有效', d: '只拿到取货单号，看不到顾客电话。' },
+  ] }),
+  note: '虚构场景，用于演示版式。', brand: '示例',
+});
+</script>
+</body>
+</html>

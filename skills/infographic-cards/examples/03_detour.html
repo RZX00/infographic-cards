@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>前后对照</title>
+<link rel="stylesheet" href="assets/base.css">
+<script src="assets/cardkit.js"></script>
+<script src="assets/blocks.js"></script>
+</head>
+<body>
+<script>
+Card.render({
+  size: '16x9', style: 'editorial-ivory', split: true, vars: '--title:84px',
+  kicker: '示例 · 换班方式 · 此前', meta: '03',
+  title: '店长是两个人\n之间的**传话筒**',
+  css: `.wide .hd{grid-template-columns:1fr!important}.kick .meta,.by{color:#fff!important}.ft{border:0!important}.src{max-width:800px}
+    .now{position:absolute;left:960px;top:-286px;font:600 24px/32px var(--serif);color:var(--bg)}.r2t{position:absolute;left:960px;top:-236px;font:700 84px/1.2 var(--serif);color:var(--bg)}`,
+  body: (k) => {
+    const ends = [{ t: '小周', d: '想换班' }, { t: '小林', d: '能顶班' }], g = { w: 816, h: k.h - 20, ends };
+    return `<div class="now">现在</div><div class="r2t">两个人<br>直接换</div><div style="position:absolute;left:0;top:0">${k.detour({ ...g, mode: 'arch', bg: k.C.bg, segs: ['发消息', '店长转达', '再回话'], mid: ['问一次', '等半天', '改时间再来一遍'] })}</div>
+      <div style="position:absolute;left:960px;top:0">${k.detour({ ...g, mode: 'direct', bg: k.C.accent, bar: '同一张换班表', mid: ['店长只处理例外', '缺人时才出面'] })}</div>`;
+  },
+  note: '虚构场景，用于演示版式。', brand: '示例',
+});
+</script>
+</body>
+</html>

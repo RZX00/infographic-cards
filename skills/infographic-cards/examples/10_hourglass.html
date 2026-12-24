@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>汇聚与沉淀</title>
+<link rel="stylesheet" href="assets/base.css">
+<script src="assets/cardkit.js"></script>
+<script src="assets/blocks.js"></script>
+<script src="assets/depth.js"></script>
+</head>
+<body>
+<script>
+Card.render({
+  size: '3x4', style: 'editorial-ivory', accent: '#A8540F', vars: '--title:98px;--serif:var(--sans)',
+  kicker: '示例 · 街区工具间', meta: '10',
+  title: '借来借去，**靠一本账**',
+  css: '.title{text-align:center;white-space:nowrap;margin-top:60px!important}.title em{color:var(--ink)!important}.kick{border:0!important}.bd{margin:26px 0 20px!important}',
+  back: (k) => k.draw(k.w, k.h, k.halo(640, 620, 520, k.C.accent, .14)),
+  body: (k) => k.hourglass({ w: k.w, h: k.h,
+    from: { t: '各家闲着的工具', items: [{ t: '电钻', d: '三楼' }, { t: '梯子', d: '车库' }, { t: '缝纫机', d: '裁缝铺' }, { t: '烤箱', d: '面包房' }, { t: '水泵', d: '花店' }] },
+    gate: '登记', via: ['扫码', '打电话', '到店写', '邻居代办'], core: '一本借还账',
+    wings: [{ t: '规矩', li: ['先还再借', '损坏照价赔', '每次限三天', '押金可退'] }, { t: '方便', li: ['随时查谁在用', '到期提醒', '可以预约', '送到楼下'] }],
+    to: { t: '街坊之间的信任', d: '希望达到，尚未统计', pins: [{ t: '主人放心', d: '知道东西在哪' }, { t: '借的人省钱', d: '不用再买一把' }, { t: '少跑一趟', d: '先看有没有' }, { t: '不设店长', d: '账本人人能看' }] } }),
+  note: '虚构场景，用于演示版式。', brand: '示例',
+});
+</script>
+</body>
+</html>

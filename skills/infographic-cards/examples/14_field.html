@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>光场定位与台阶</title>
+<link rel="stylesheet" href="assets/base.css">
+<script src="assets/cardkit.js"></script>
+<script src="assets/blocks.js"></script>
+<script src="assets/depth.js"></script>
+</head>
+<body>
+<script>
+Card.render({
+  size: '3x4', style: 'growth-vermilion', accent: '#9A3412', vars: '--title:112px;--hero:63.2%',
+  kicker: '示例 · 街角小店', meta: '14',
+  title: '不比便宜，\n**比谁更近**',
+  css: '.air .ground{background:var(--accent)!important}',
+  back: (k) => { const c = k.mix(k.C.accent, '#000000', .45), [a, d] = k.grad([[0, c, .95], [.6, c, .25], [1, c, 0]], { x1: 0, y1: 1, x2: .9, y2: 0 }); return k.draw(k.w, k.h, d + k.rect(0, 0, 1080, 910, `fill="url(#${a})"`)); },
+  body: (k) => k.field({ w: k.w, h: 512, ink: '#FFFFFF', bg: k.C.accent, x: ['要开车去', '走路就到'], y: ['晚上关门', '全天营业'],
+      hero: { x: .775, y: .775, r: 100, t: '小店', d: '楼下，随时开' }, points: [
+      { x: .012, y: .9, t: '加油站', d: '开着，但不顺路' }, { x: .1, y: .68, t: '药店', d: '只卖药' }, { x: .56, y: .27, t: '菜市场', d: '近，中午就收摊' }, { x: .012, y: .27, t: '大超市', d: '便宜，来回一小时' } ] })
+    + `<div style="position:absolute;left:0;right:0;bottom:0"><h3 style="font-size:36px;line-height:46px;font-weight:300;margin-bottom:12px">老顾客，<b style="font-weight:900">一层一层攒</b></h3>${k.plinth({ w: k.w, h: 306, tiers: [
+      { t: '东西不断货', d: '常买的二十样每天补齐', state: 'solid', tag: '已做到' }, { t: '记得住习惯', d: '熟客的口味写在本子上', state: 'half', tag: '在做' }, { t: '邻居愿意推荐', d: '还没有数据，不能算优势', state: 'open', tag: '待验证' } ] })}</div>`,
+  note: '虚构场景，用于演示版式。位置为相对关系。', brand: '示例',
+});
+</script>
+</body>
+</html>

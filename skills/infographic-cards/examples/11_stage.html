@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>悬浮层板</title>
+<link rel="stylesheet" href="assets/base.css">
+<script src="assets/cardkit.js"></script>
+<script src="assets/blocks.js"></script>
+<script src="assets/depth.js"></script>
+</head>
+<body>
+<script>
+Card.render({
+  size: '16x9', style: 'arch-cobalt', accent: '#0F6B5C', vars: '--title:62px',
+  kicker: '示例 · 门店联营', meta: '11',
+  title: '两家店各管各的账，**订货走同一张单**',
+  css: '.wide .hd{grid-template-columns:1fr!important;border:0!important;padding:0!important}.bd{margin:30px 0 18px!important}',
+  back: (k) => k.draw(k.w, k.h, k.halo(1180, 620, 660, k.C.accent, .16)),
+  body: (k) => k.stage({ w: k.w, h: k.h,
+    hosts: [{ t: '东街店', d: '面包、咖啡' }, { t: '西街店', d: '蛋糕、茶饮' }], gap: '没有\n共同店长',
+    access: [{ t: '收银机', d: '卖完自动报数' }, { t: '手机表单', d: '没有收银机也能报' }, { t: '电话', d: '由前台代填' }],
+    bus: { t: '同一张订货单', items: [{ t: '按天排序', d: '谁先谁后' }, { t: '点名到店', d: '谁来确认' }, { t: '附上单据', d: '有据可查' }, { t: '留下版本', d: '改过几次' }] },
+    lower: [{ items: [{ t: '拼车', d: '同一条路线' }, { t: '分摊', d: '按重量计' }, { t: '退换', d: '当天办完' }] }, { items: [{ t: '冷链仓', d: '全程记温度' }, { t: '质检', d: '每批抽样' }, { t: '对账', d: '每周一次' }] }],
+    layers: [
+      { n: 'L5', t: '门店', guard: { t: '账本归店', d: '利润和会员名单不进订货单' } }, { n: 'L4', t: '上报', guard: { t: '实名', d: '每一笔写明是谁报的' } },
+      { n: 'L3', t: '订货单', guard: { t: '只看本店价格', d: '供货价只给对应的店' } }, { n: 'L2', t: '配送', guard: { t: '当日取货码', d: '过了当天自动失效' } },
+      { n: 'L1', t: '仓库', guard: { t: '双人开门', d: '取货留下两个签名' } } ] }),
+  note: '虚构场景，用于演示版式。', brand: '示例',
+});
+</script>
+</body>
+</html>

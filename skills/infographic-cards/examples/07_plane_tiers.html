@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>定位与底座</title>
+<link rel="stylesheet" href="assets/base.css">
+<script src="assets/cardkit.js"></script>
+<script src="assets/blocks.js"></script>
+</head>
+<body>
+<script>
+Card.render({
+  size: '3x4', style: 'growth-vermilion', accent: '#1546D8', vars: '--title:112px;--hero:63.2%',
+  kicker: '示例 · 一家修鞋店的位置', meta: '07',
+  title: '不拼便宜，\n占住当天取',
+  body: (k) => k.plane({ w: k.w, h: 510, ink: '#FFFFFF', bg: k.C.accent, x: ['修得慢', '当天取'], y: ['只修一种', '什么都修'], points: [
+      { x: .78, y: .79, r: 104, t: '本店', d: '当天、全品类', hot: true }, { x: .012, y: .9, t: '品牌返厂', d: '要等三周' }, { x: .1, y: .28, t: '网上寄修', d: '来回一周' }, { x: .56, y: .28, t: '街边快修', d: '只换鞋跟' } ] })
+    + `<div style="position:absolute;left:0;right:0;bottom:0"><h3 style="font-size:34px;line-height:46px;font-weight:900;margin-bottom:22px">底气，从下往上垒</h3>${k.tiers({ w: k.w, h: 282, tiers: [
+      { t: '自有配件库', d: '常用的三百种随时有货', state: 'solid', tag: '已建成' }, { t: '师傅带徒弟', d: '两位徒弟能独立修', state: 'half', tag: '进行中' }, { t: '附近三家合作店', d: '还没有签约', state: 'open', tag: '待验证' } ] })}</div>`,
+  note: '虚构场景，用于演示版式。', brand: '示例',
+});
+</script>
+</body>
+</html>

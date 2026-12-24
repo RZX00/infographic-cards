@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>金字塔</title>
+<link rel="stylesheet" href="assets/base.css">
+<script src="assets/cardkit.js"></script>
+<script src="assets/blocks.js"></script>
+<script src="assets/depth.js"></script>
+<script src="assets/forms.js"></script>
+</head>
+<body>
+<script>
+Card.render({
+  size: '3x4', style: 'editorial-ivory', accent: '#1F4E79', vars: '--title:104px',
+  kicker: '示例 · 练琴', meta: '16',
+  title: '台上三分钟，\n**压在三层底下**',
+  css: '.kick{border:0!important}.kick .meta{color:var(--ink)}.title{margin-top:22px!important}.bd{margin:44px 0 26px!important}',
+  back: (k) => k.draw(k.w, k.h, k.halo(700, 560, 600, k.C.accent, .1)),
+  body: (k) => k.pyramid({ w: k.w, h: k.h, center: .4, foot: .28, apex: .1, levels: [
+    { t: '音阶', d: '每天都练', left: { t: '最早', d: '入门起' }, right: { n: '30 分钟', d: '慢速，跟节拍器\n不求好听' } },
+    { t: '练习曲', d: '隔天一首', left: { t: '随后', d: '半年起' }, right: { n: '20 分钟', d: '一首只治一个毛病\n治好就换' } },
+    { t: '乐段', d: '拆开来练', left: { t: '再后', d: '一年起' }, right: { n: '15 分钟', d: '只练接不上的四小节' } },
+    { t: '上台', d: '整首', left: { t: '最后', d: '有底再上' }, right: { n: '3 分钟', d: '下面三层没练好\n这一层装不出来' } }] }),
+  note: '层宽只示意先后和支撑关系，不对应时长比例。虚构场景。', brand: '示例',
+});
+</script>
+</body>
+</html>

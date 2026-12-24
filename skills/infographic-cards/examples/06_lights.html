@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>状态诊断</title>
+<link rel="stylesheet" href="assets/base.css">
+<script src="assets/cardkit.js"></script>
+<script src="assets/blocks.js"></script>
+</head>
+<body>
+<script>
+Card.render({
+  size: '16x9', style: 'system-slate', vars: '--title:92px', css: '.kick{margin-bottom:-14px}.bd{margin:30px 0 22px!important}',
+  kicker: '示例 / 开业前检查', meta: '06',
+  title: '证照没下来，先不开业',
+  body: (k) => k.lights({ w: k.w, h: k.h, labels: ['现状', '过线标准', '过不了怎么办'], left: 160, words: { bad: '未过线', warn: '办理中', ok: '已通过' }, cols: [
+    { state: 'bad', hot: true, fact: '退回', id: '01', t: '营业执照', cells: ['材料被退回一次', '拿到证照原件', '推迟开业，不试营业'] },
+    { state: 'warn', fact: '4/6', id: '02', t: '人员到岗', cells: ['六个岗位到了四人', '每班至少三人', '先开白天一班'] },
+    { state: 'ok', fact: '3 天', id: '03', t: '设备调试', cells: ['连续三天没有故障', '连续三天无故障', '改用备用机'] },
+    { state: 'ok', fact: '7 天', id: '04', t: '首批备货', cells: ['货架已满，够卖七天', '够卖五天', '先补畅销的十种'] },
+  ] }),
+  note: '虚构场景，用于演示版式。', brand: '示例',
+});
+</script>
+</body>
+</html>

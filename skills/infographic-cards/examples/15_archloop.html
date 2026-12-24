@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>架构全景</title>
+<link rel="stylesheet" href="assets/base.css">
+<script src="assets/cardkit.js"></script>
+<script src="assets/blocks.js"></script>
+<script src="assets/depth.js"></script>
+<script src="assets/forms.js"></script>
+</head>
+<body>
+<script>
+// 图标：中立几何形，用 currentColor 跟随文字色。真实标识应放在成品目录，不放进技能目录
+const g = (d) => `<svg viewBox="0 0 24 24"><path d="${d}" fill="currentColor"/></svg>`;
+const I = { sq: g('M4 4h16v16H4z'), ro: g('M12 2 22 12 12 22 2 12z'), tr: g('M12 3 22 20H2z'), ci: g('M12 2a10 10 0 1 0 0 20 10 10 0 1 0 0-20z') };
+Card.render({
+  size: '16x9', style: 'arch-cobalt', accent: '#0B6B57', vars: '--title:66px',
+  kicker: '示例 · 社区厨房', meta: '15',
+  title: '各家照旧做菜，**订单走同一块板**',
+  css: '.wide .hd{grid-template-columns:1fr!important;border:0!important;padding:0!important}.kick .meta{color:var(--ink)}.bd{margin:24px 0 18px!important}',
+  back: (k) => k.draw(k.w, k.h, k.halo(1500, 470, 600, k.C.accent, .15)),
+  body: (k) => k.archloop({ w: k.w, h: k.h,
+    top: { t: '四家厨房', items: [{ t: '面点铺', icon: I.sq }, { t: '热炒铺', icon: I.ro }, { t: '汤水铺', icon: I.ci }, { t: '凉菜铺', icon: I.tr }] },
+    trunk: [
+      { t: '接单', d: '三个入口', items: [{ t: '柜台', d: '当面点' }, { t: '电话', d: '店员代录' }, { t: '预订表', d: '前一晚截止' }] },
+      { t: '一块订单板', d: '谁都能看', hot: true, items: [{ t: '按时间排', d: '先到先做' }, { t: '标出过敏', d: '红字写明' }, { t: '记下改动', d: '写谁改的' }] },
+      { t: '送餐', d: '两条线路', items: [{ t: '步行', d: '一公里内' }, { t: '单车', d: '三公里内' }] }],
+    flows: ['新订单\n送到灶台', '做好了\n划掉一行'],
+    loop: { t: '一份订单怎么走', core: '一份订单', steps: [{ t: '写上板' }, { t: '认领' }, { t: '下锅' }, { t: '装盒' }, { t: '划掉' }] },
+    span: { t: '共同规矩', items: [{ t: '食材留样', d: '每样留两天' }, { t: '过敏复核', d: '两人各看一次' }, { t: '价格公开', d: '贴在门口' }] },
+    base: { t: '场地', items: [{ t: '冷库' }, { t: '清洗区' }, { t: '排烟' }, { t: '消防' }] } }),
+  note: '虚构场景，只示范结构。', brand: '示例',
+});
+</script>
+</body>
+</html>

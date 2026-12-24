@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>转化漏斗</title>
+<link rel="stylesheet" href="assets/base.css">
+<script src="assets/cardkit.js"></script>
+<script src="assets/blocks.js"></script>
+</head>
+<body>
+<script>
+Card.render({
+  size: '3x4', style: 'growth-vermilion', vars: '--title:118px;--hero:62.5%',
+  kicker: '示例 · 试听课转化', meta: '04',
+  title: '人都卡在\n付定金',
+  body: (k) => k.funnel({ w: k.w, h: 480, side: 330, ink: '#FFFFFF', fill: '#FFFFFF', bg: k.C.accent, stages: [
+      { n: 200, t: '看到海报', d: '一周内扫码' }, { n: 120, t: '预约试听', d: '60% 会预约' }, { n: 18, t: '付定金', d: '只剩 15%' }, { n: 16, t: '到场', d: '付了钱基本会来' } ] })
+    + `<div style="position:absolute;left:0;right:0;bottom:0"><h3 style="font-size:34px;line-height:46px;font-weight:900;margin-bottom:22px">下一轮只改一处：先见面，再付钱</h3>${k.loop({ w: k.w, h: 296, nw: 292, nh: 96, nodes: [
+      { t: '线上试讲', d: '十五分钟' }, { t: '当场付定金', d: '过线：≥25%', hot: true }, { t: '到场共读', d: '每人讲一页' }, { t: '带一位朋友', d: '过线：至少 1 人', hot: true } ], mid: ['两条线都要过', '不过就换开场'] })}</div>`,
+  note: '虚构场景，用于演示版式。', brand: '示例',
+});
+</script>
+</body>
+</html>

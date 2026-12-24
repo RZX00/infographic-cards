@@ -1,0 +1,101 @@
+/* infographic-cards 样式。第一部分：五套风格的画布、字体、线型和页眉骨架；第二部分：拓扑模块。
+   颜色变量由 cardkit.js 按风格写入 :root。 */
+:root{
+  --sans:"PingFang SC","Source Han Sans SC","Noto Sans SC","Microsoft YaHei","Hiragino Sans GB","Noto Sans CJK SC",sans-serif;
+  --serif:"Songti SC","Source Han Serif SC","Noto Serif SC","Noto Serif CJK SC","SimSun",serif;
+  --mono:"SF Mono","Cascadia Mono",Consolas,Menlo,"PingFang SC","Noto Sans SC","Microsoft YaHei",monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg)}
+.card{--r:14px;--bw:1.5px;--lk:2.5px;--display:var(--sans);--tw:800;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--sans);
+  display:flex;flex-direction:column;line-break:strict;word-break:keep-all;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+.card>*{position:relative}
+.card.tall{padding:60px 64px 44px}.card.wide{padding:56px 72px 40px}.card.square{padding:44px 52px 36px}
+.ground{position:absolute!important;inset:0}
+.hd,.ft{flex:none}.bd{flex:1;min-height:0;margin:34px 0 24px}
+.kick{display:flex;justify-content:space-between;align-items:center;font-size:22px;line-height:32px;font-weight:600;color:var(--text)}
+.kick .meta{color:var(--mute);font-weight:400}
+.title{font-family:var(--display);font-weight:var(--tw);font-size:var(--title,64px);line-height:1.2;margin-top:12px;text-wrap:balance}
+.title em{font-style:normal;color:var(--text)}
+.lede{font-size:26px;line-height:40px;color:var(--body);margin-top:14px;text-wrap:pretty}
+.ft{display:grid;grid-template-columns:1fr auto;column-gap:32px;align-items:end}
+.claim{grid-column:1/-1;font-size:34px;line-height:48px;font-weight:700;margin-bottom:14px}
+.src{font-size:20px;line-height:30px;color:var(--mute);text-wrap:pretty}
+.by{font-size:20px;line-height:30px;color:var(--mute);font-weight:600;white-space:nowrap}
+em{font-style:normal;font-weight:700;color:var(--ink)}code{font-family:var(--mono)}
+h3{font-weight:700}ul{list-style:none}
+svg{display:block;overflow:visible}
+svg text{font-family:var(--sans);fill:var(--ink)}
+.ds{font-family:var(--display)!important}.mono{font-family:var(--mono)!important}
+.w2{font-weight:200}.w3{font-weight:300}.w4{font-weight:400}.w5{font-weight:500}.w7{font-weight:700}.w8{font-weight:800}.w9{font-weight:900}
+.lk{fill:none;stroke:var(--accent);stroke-width:var(--lk)}.dash{stroke-dasharray:9 7}.dot{stroke-dasharray:2 7;stroke-linecap:round}.dashdot{stroke-dasharray:16 7 3 7}
+.bd{position:relative}
+.tile{background:var(--paper);border:var(--bw) solid var(--line);border-radius:var(--r)}
+.row{display:flex}.col{display:flex;flex-direction:column}
+
+/* arch-cobalt：制图纸。点阵网格、直角、等宽编号、图签式页眉 */
+[data-style=arch-cobalt]{--r:4px;--lk:2px;--tw:800}
+[data-style=arch-cobalt] .ground{background:radial-gradient(circle,var(--line) 1.3px,transparent 1.6px) 0 0/24px 24px;opacity:.75}
+[data-style=arch-cobalt] .kick{font-family:var(--mono)}
+[data-style=arch-cobalt] .kick span:first-child:before{content:"";display:inline-block;width:14px;height:14px;background:var(--accent);margin-right:14px}
+[data-style=arch-cobalt].wide .hd{display:grid;grid-template-columns:1fr 600px;column-gap:56px;border-bottom:2px solid var(--ink);padding-bottom:20px}
+[data-style=arch-cobalt].wide .kick{grid-column:1/-1}
+[data-style=arch-cobalt].wide .lede{align-self:end;font-size:24px;line-height:36px;margin:0}
+
+/* editorial-ivory：期刊。衬线标题、双线刊头、栏线代替方框 */
+[data-style=editorial-ivory]{--r:0px;--bw:1px;--lk:2px;--display:var(--serif);--tw:700}
+[data-style=editorial-ivory] .hd{border-top:6px solid var(--ink);padding-top:5px}
+[data-style=editorial-ivory] .kick{border-top:1px solid var(--ink);padding-top:14px;font-family:var(--serif);font-size:24px}
+[data-style=editorial-ivory] .title{margin-top:18px}
+[data-style=editorial-ivory] .lede{font-family:var(--serif)}
+[data-style=editorial-ivory] .ft{border-top:1px solid var(--ink);padding-top:14px}
+[data-style=editorial-ivory] .claim{font-family:var(--serif)}
+[data-style=editorial-ivory].wide .hd{display:grid;grid-template-columns:1fr 1fr;column-gap:64px}
+[data-style=editorial-ivory].wide .kick{grid-column:1/-1}
+[data-style=editorial-ivory].wide .lede{align-self:end;margin-bottom:8px}
+
+/* growth-vermilion：海报。上半幅整块朱红出血，超大粗黑标题，实心几何，无描边 */
+[data-style=growth-vermilion]{--r:0px;--bw:0px;--lk:4px;--tw:900}
+[data-style=growth-vermilion] .ground{bottom:auto;height:var(--hero,52%);background:var(--accent)}
+[data-style=growth-vermilion] .kick,[data-style=growth-vermilion] .kick .meta{color:var(--on-accent)}
+[data-style=growth-vermilion] .title{color:var(--on-accent);font-size:var(--title,112px);line-height:1.08;letter-spacing:-.01em;margin-top:18px}
+[data-style=growth-vermilion] .title em{color:color-mix(in srgb,#FFFFFF 76%,var(--accent))}
+[data-style=growth-vermilion] .lede,[data-style=growth-vermilion] .lede em{color:var(--on-accent)}
+
+/* system-slate：说明书。灰阶、左侧刻度、荧光色只作底色标出唯一焦点 */
+[data-style=system-slate]{--r:2px;--bw:1px;--lk:2px;--tw:600}
+[data-style=system-slate] .kick{color:var(--ink);font-family:var(--mono);font-weight:400}
+[data-style=system-slate] .title{font-size:var(--title,76px);letter-spacing:-.005em;margin-top:30px}
+[data-style=system-slate] .title em,.hot{color:var(--ink);background:linear-gradient(var(--accent),var(--accent)) 0 58%/100% 1.1em no-repeat;box-decoration-break:clone;-webkit-box-decoration-break:clone;padding:0 .14em}
+[data-style=system-slate] .ft{border-top:1px solid var(--third);padding-top:16px}
+
+/* ---- 时间标尺 ruler ---- */
+.rul{position:relative;height:100%}
+.rul .ph{position:absolute;right:0;display:flex;flex-direction:column;justify-content:center;padding:0 30px}
+.rul .ph h3{font-size:34px;line-height:46px}.rul .ph .when{font-family:var(--mono);font-size:21px;line-height:30px;color:var(--mute)}
+.rul .ph p,.rul .ph li{font-size:24px;line-height:37px;color:var(--body)}
+.rul .ph li{padding-left:26px;position:relative}.rul .ph li:before{content:"";position:absolute;left:0;top:17px;width:12px;height:2px;background:var(--mute)}
+.rul .ph.hotbox{background:var(--accent);border:4px solid var(--ink);padding:0 26px}.rul .ph.hotbox :is(p,li,.when,h3,em){color:var(--on-accent)}.rul .ph.hotbox li:before{background:var(--on-accent)}
+.rul .ph.plain{background:var(--paper)}
+
+/* ---- 渐宽河道 river ---- */
+.rvw{display:flex;align-items:center}
+.rv .w{font:700 23px/32px var(--serif);color:var(--text)}
+.rv h3{font:700 38px/52px var(--serif);margin:8px 0 12px}
+.rv p{font-size:25px;line-height:40px;color:var(--body)}
+.rv .g{margin-top:14px;padding-top:14px;border-top:1px dashed var(--mute);font-size:23px;line-height:35px;color:var(--ink)}
+
+/* ---- 指标卡 stats ---- */
+.sts{display:grid;gap:0}.sts>div{padding:0 0 0 20px;border-left:3px solid var(--accent)}
+.sts b{display:block;font-size:50px;line-height:58px;font-weight:700;letter-spacing:-.01em}.sts span{display:block;font-size:21px;line-height:30px;color:var(--body)}
+
+/* swiss-mono：黑白网格。近白纸底、纯黑实块、唯一一处焦点色 */
+[data-style=swiss-mono]{--r:0px;--lk:2px;--tw:900}
+[data-style=swiss-mono] .kick{color:var(--ink);border-top:6px solid var(--ink);padding-top:16px}
+[data-style=swiss-mono] .title{font-size:var(--title,112px);line-height:1.1;letter-spacing:-.01em;margin-top:34px}[data-style=swiss-mono] .title em{color:inherit}
+[data-style=swiss-mono] .ft{border-top:2px solid var(--ink);padding-top:16px}
+/* 景深页：去掉底纹，由 back 绘制空气层；标题轻重对比，标识放在页眉 */
+.card.air .ground{background:none}.card.air .ground>svg{position:absolute;inset:0}
+.ic{display:inline-block;vertical-align:-.2em;margin-right:.35em}
+.mark{display:inline-block;color:var(--ink);margin-right:18px;vertical-align:-1px}.mark svg{height:20px;width:auto}
+.card.air .title{font-weight:200}.card.air .title em{font-weight:900}

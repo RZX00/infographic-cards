@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>逐级展宽</title>
+<link rel="stylesheet" href="assets/base.css">
+<script src="assets/cardkit.js"></script>
+<script src="assets/blocks.js"></script>
+</head>
+<body>
+<script>
+Card.render({
+  size: '3x4', style: 'editorial-ivory', accent: '#9A5B0B', vars: '--title:66px',
+  kicker: '示例 · 一家小书店', meta: '09',
+  title: '先把人聚起来，\n再收**会员**的年费',
+  body: (k) => k.river({ w: k.w, h: k.h, rw: 340, stages: [
+    { state: 'now', html: '<p class="w">现在</p><h3>每周一场共读</h3><p>先让三十位常客互相认识。</p><p class="g">下一步前提：连续八周到场过半</p>' },
+    { state: 'next', html: '<p class="w">下一步 · 待验证</p><h3>会员年费</h3><p>含借书、共读和一次荐书。</p>' },
+    { state: 'vision', html: '<p class="w">愿景</p><h3>街区的客厅</h3><p>不买书的人，也愿意进来坐坐。</p>' },
+  ] }),
+  note: '虚构场景，用于演示版式。', brand: '示例',
+});
+</script>
+</body>
+</html>
