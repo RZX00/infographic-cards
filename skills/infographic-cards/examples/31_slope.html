@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>排名变迁</title>
+<link rel="stylesheet" href="assets/base.css">
+<script src="assets/cardkit.js"></script>
+<script src="assets/charts.js"></script>
+</head>
+<body>
+<script>
+Card.render({
+  size: '3x4', style: 'swiss-mono', vars: '--title:92px',
+  kicker: '示例 · 食堂最受欢迎的菜', meta: '31',
+  title: '番茄面\n**四周登顶**',
+  body: (k) => k.slope({ w: k.w, h: k.h, rank: true, periods: ['第一周', '第二周', '第三周', '第四周'], rows: [
+    { t: '番茄面', v: [5, 3, 2, 1], hot: true }, { t: '咖喱饭', v: [1, 1, 1, 2] }, { t: '炒河粉', v: [2, 2, 4, 3] }, { t: '水饺', v: [3, 4, 3, 5] }, { t: '鸡腿饭', v: [4, 5, 5, 4] }] }),
+  note: '虚构场景。圆内为当周名次，按卖出份数排。去掉 rank 即按数值画坡度图。',
+  brand: '示例',
+});
+</script>
+</body>
+</html>

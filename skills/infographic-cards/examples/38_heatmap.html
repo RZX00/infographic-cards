@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>热力矩阵</title>
+<link rel="stylesheet" href="assets/base.css">
+<script src="assets/cardkit.js"></script>
+<script src="assets/charts.js"></script>
+</head>
+<body>
+<script>
+Card.render({
+  size: '16x9', style: 'arch-cobalt', accent: '#0A5F78', vars: '--title:80px',
+  css: '.wide .hd{grid-template-columns:1fr!important}',
+  kicker: '示例 · 每批新会员的到店率', meta: '38',
+  title: '送第一节课以后，**每一批都来得更勤**',
+  body: (k) => k.heatmap({ w: k.w, h: k.h, unit: '%', rowTitle: '办卡月份', sizeTitle: '人数', hot: { col: 0 }, split: { row: '四月', t: '开始送课' },
+    cols: ['第 1 个月', '第 2 个月', '第 3 个月', '第 4 个月', '第 5 个月', '第 6 个月'],
+    rows: [{ t: '一月', n: 64 }, { t: '二月', n: 58 }, { t: '三月', n: 71 }, { t: '四月', n: 80 }, { t: '五月', n: 85 }, { t: '六月', n: 92 }],
+    v: [[48, 31, 24, 19, 17, 15], [50, 33, null, 21, 18], [47, 30, 25, 20], [66, 52, 45], [68, 55], [69]] }),
+  note: '虚构场景。「—」为闸机故障，空白为尚未发生。',
+  brand: '示例',
+});
+</script>
+</body>
+</html>

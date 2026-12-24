@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>战略矩阵</title>
+<link rel="stylesheet" href="assets/base.css">
+<script src="assets/cardkit.js"></script>
+<script src="assets/blocks.js"></script>
+<script src="assets/depth.js"></script>
+<script src="assets/extra.js"></script>
+</head>
+<body>
+<script>
+Card.render({
+  size: '3x4', style: 'swiss-mono', vars: '--title:88px',
+  kicker: '示例 · 面包房', meta: '19',
+  title: '先做\n**顺手又好卖的**',
+  body: (k) => k.matrix({ w: k.w, h: k.h,
+    x: { t: '做起来多顺手', lo: '费工', hi: '顺手' }, y: { t: '卖得多快', lo: '慢', hi: '快' },
+    cells: [
+      { n: '02', t: '学会再做', d: '客人常问，师傅还没练熟', li: ['可颂', '法棍'] },
+      { n: '01', t: '每天都做', d: '一早出炉，中午前卖完', li: ['吐司', '肉桂卷', '司康'], hot: true },
+      { n: '04', t: '不做', d: '费一上午，剩一半', li: ['多层蛋糕'] },
+      { n: '03', t: '顺带做', d: '用剩面团，不单独备料', li: ['面包干'] }] }),
+  note: '位置为店主判断，不是测量值。虚构场景。', brand: '示例',
+});
+</script>
+</body>
+</html>

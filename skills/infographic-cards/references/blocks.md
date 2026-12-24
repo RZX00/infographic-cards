@@ -2,7 +2,7 @@
 
 ## 1 范围
 
-本文件列出 `assets/blocks.js`（平涂模块）、`assets/depth.js`（景深模块）和 `assets/forms.js`（通用图型），给出字段、用途和上限。选哪一种拓扑，应先按 `meta-logic.md` 第 5 章推导。
+本文件列出 `assets/blocks.js`（平涂模块）、`assets/depth.js`（景深模块）、`assets/forms.js` 和 `assets/extra.js`（通用图型），给出字段、用途和上限。选哪一种拓扑，应先按 `meta-logic.md` 第 5 章推导。流程图、时序图等由 Mermaid 文本生成的图见 `mermaid.md`；折线、桑基、树图等由数值计算的图在 `assets/charts.js` 中，见 `charts.md`。
 
 ## 2 页面骨架
 
@@ -11,7 +11,9 @@
 <script src="assets/cardkit.js"></script>
 <script src="assets/blocks.js"></script>
 <script src="assets/depth.js"></script> <!-- 使用景深模块时才需要 -->
-<script src="assets/forms.js"></script> <!-- 使用通用图型时才需要，依赖 depth.js -->
+<script src="assets/forms.js"></script> <!-- 使用 5.1 的图型时才需要，依赖 depth.js -->
+<script src="assets/extra.js"></script> <!-- 使用 5.5 的图型时才需要，依赖 depth.js -->
+<script src="assets/charts.js"></script> <!-- 使用数据图时才需要，只依赖 cardkit.js -->
 <script>
 Card.render({
   size: '3x4', style: 'system-slate', accent: '#RRGGBB', vars: '--title:80px',
@@ -20,6 +22,7 @@ Card.render({
   back: (k) => k.draw(k.w, k.h, k.halo(700, 560, 640, k.C.accent, .16)), // 全画布背景，写了即启用景深字阶
   body: (k) => k.ruler({ w: k.w, h: k.h, days: 21, phases: [] }),
   claim: '页脚主张，可省略', note: '口径、日期、来源', brand: '署名，可省略', css: '', split: false,
+  bare: false, surface: 'light', // 无壳模式及其宿主底色 'light' 或 'dark'；命令行的 --bare 和 --surface 优先
 });
 </script>
 ```
@@ -43,7 +46,7 @@ Card.render({
 | `k.lights` | ⑦ 诊断与状态 | 一排大灯和铺底色的一列 | `w,h,labels,left,words, cols:[{state,fact,id,t,cells:[],hot}]`；`state` 为 `bad`、`warn`、`ok` | 3–6 列；`hot` 只给最紧急的一列；`fact` 4 字；每格 22 字 | 06 |
 | `k.plane` | ③ 二维定位 | 唯一的大实心圆 | `w,h, x:[低,高], y:[低,高], ink,bg, points:[{x,y,r,t,d,hot,mark,ghost}]` | 6 个点；坐标为 0–1；`mark` 为 `{w,h,svg}`，放标识正本 | 07 |
 | `k.tiers` | ⑤ 台阶与成熟度 | 最宽最实的底层 | `w,h,step, tiers:[{t,d,state,tag}]`，由下到上 | 2–4 级；`state` 为 `solid`、`half`、`open` | 07 |
-| `k.bars` | ⑥ 小多图条形 | 与超大数字配合 | `w,h,label, rows:[], panels:[{t,d,v:[]}], hl,max,digits` | 6 行 3 栏；从零起算，0 画空心圆 | 08 |
+| `k.bars` | ⑥ 小多图条形；只有一组数据时用 `charts.md` 的 `k.bar` | 与超大数字配合 | `w,h,label, rows:[], panels:[{t,d,v:[]}], hl,max,digits` | 6 行 3 栏；从零起算，0 画空心圆 | 08 |
 | `k.share`、`k.stats` | ⑥ 占比；指标组 | 作辅图 | `w,h,v`；`[{n,t}], 列数` | 单一数值；4 项 | 08 |
 | `k.river` | ⑤ 逐级展宽 | 贯通全图的河道 | `w,h,rw, stages:[{state,html}]`，由下到上；`html` 内用 `p.w` 时期、`h3` 名称、`p` 说明、`p.g` 前提 | 2–4 级；`state` 为 `now`、`next`、`vision` | 09 |
 
@@ -64,7 +67,7 @@ Card.render({
 
 ## 5 通用图型
 
-下表四种图型有公认的读法，应在内容关系与读法一致时使用；不一致时按 `SKILL.md` 1.2 处理。
+本章的图型有公认的读法，应在内容关系与读法一致时使用；不一致时按 `SKILL.md` 1.4 处理。`assets/forms.js` 含下列四种：
 
 | 模块 | 读法 | 主角 | 主要字段 | 上限 | 范例 |
 |---|---|---|---|---|---|
@@ -75,11 +78,28 @@ Card.render({
 
 5.1 `k.flywheel` 用于「越转越快」时，内容应写明每一环怎样推动下一环，末环怎样推动首环。来源只说「反复尝试」或只是并列几个要素时，应在脚注写明圆环只表示反复，不表示逐圈加快，或改用其他拓扑。
 
-5.2 `k.pyramid` 的层宽和 `k.curve` 的曲线不由数据计算，应在脚注写明「示意」。有真实数据时应改用 `k.bars` 或 `k.funnel`。
+5.2 `k.pyramid` 的层宽和 `k.curve` 的曲线不由数据计算，应在脚注写明「示意」。有真实数据时，曲线应改用 `k.line`，层宽应改用 `k.bar` 或 `k.funnel`。
 
 5.3 四种图型的主角面积随层数减少。自检报「没有主角」时，应把标题加大到正文的 5 倍以上，或减少层数。
 
-5.4 九宫格、四象限等其余经典模型不设专用组件，应先按 `meta-logic.md` 推导出关系，再用第 3、4 章的模块或原语绘制。
+5.4 其余经典模型不设专用组件，应先按 `meta-logic.md` 推导出关系，再用本文件的模块或原语绘制。
+
+5.5 `assets/extra.js` 含下列四种，均可用于完整卡片和无壳模式：
+
+| 模块 | 读法 | 主角 | 主要字段 | 上限 | 范例 |
+|---|---|---|---|---|---|
+| `k.matrix` | 两个独立条件把选项分成几类，每类做法不同 | `hot` 的一格 | `w,h, x:{t,lo,hi}, y:{t,lo,hi}, cells:[{t,d,li:[],n,icon,hot}]`，从左上起逐行 | 4 格或 9 格；`li` 每格 3 项；9 格时只写 `t` 和 `d` | 19 |
+| `k.venn` | 几个条件同时成立的部分 | 交集 | `w,h, sets:[{t,d,icon}], core:{t,d}, pairs:[{of:[0,1],t,d}]` | 2–3 个圆；`core.t` 7 字；`pairs` 只用于三个圆 | 20 |
+| `k.fishbone` | 一个结果由几类原因造成 | 鱼头写结果，`hot` 的一根为首要原因 | `w,h, head:{t,d}, bones:[{t,n,items:[],icon,hot}]`，由近到远排列 | 4–6 根，每根 3 项，每项 10 字；横版专用 | 21 |
+| `k.iso` | 同一系统的几个层面，上层依赖下层 | `hot` 的一层 | `w,h, layers:[{n,t,items:[{t,icon}],note:{t,d},icon,hot}]`，自上而下 | 3–5 层，每层 4 项 | 22 |
+
+5.6 `k.matrix` 的两个轴应相互独立，且两端都写明含义；各项有具体坐标时应改用 `k.plane` 或 `k.field`，坐标为真实数值时应改用 `k.scatter`。
+
+5.7 `k.venn` 的圆大小相同，不表示数量，应在脚注写明。有真实占比时应改用 `k.bar`。
+
+5.8 `k.fishbone` 的原因未经验证时，应在脚注写明「待验证」。只有一条因果链时应改用流程图。
+
+5.9 `k.iso` 只表示层次。需要画主体之间的隔离或总线时，应改用 `k.strata` 或 `k.stage`。
 
 ## 6 图标
 
@@ -100,3 +120,20 @@ Card.render({
 6.6 第三方商标应取自其所有者公布的文件，存放在成品目录，不应存入技能目录。技能目录只放中立的几何图形，如范例 15。
 
 6.7 自检不判断彩色图标与底色的对比度，应在看图时核对。
+
+## 7 无壳模式的输出
+
+7.1 第 3 至 5 章的全部模块均可输出 `.svg`。其中 `k.ruler`、`k.lights`、`k.river` 由 HTML 排版，导出时转换为矢量文字和图形。
+
+7.2 `.svg` 为单个独立文件，不含脚本、外部链接、CSS 变量和 `<foreignObject>`，图标已内嵌，不必附带其他文件。文字未转成轮廓，可搜索和复制。同一 HTML 的浅、深两份放进同一页面时，应以 `<img>` 引用，不应内联，因为两份的内部 id 相同，会串用渐变和裁剪。
+
+7.3 需要 `.svg` 时，`body` 中自行编写的 HTML 应只含文字、块级纯色底、实线或虚线边框、内容为空的绝对定位伪元素和 `k.ico` 图标，自行绘制的 SVG 不应含蒙版、滤镜和裁剪路径。含有背景渐变、图片、变换、投影等其他内容时，脚本只输出透明底 `.png`，并在提醒中写明原因。
+
+7.4 主图区以外的内容不导出，自检会提醒。需要保留的文字应移入主图区。
+
+7.5 下列情形应改用 `.png`：
+
+- a) 宿主软件不支持 SVG 渐变，渐变面可能显示为黑块；
+- b) 读者的设备没有所列字体，字形和字重可能改变。
+
+注：已在 Chrome、Edge 和 librsvg 中核对；PowerPoint 和飞书的导入效果未核对，首次使用时应先试贴一张。

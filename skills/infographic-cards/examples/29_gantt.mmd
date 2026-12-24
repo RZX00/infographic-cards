@@ -1,0 +1,15 @@
+gantt
+  title 旧书市集筹备
+  dateFormat YYYY-MM-DD
+  axisFormat %m/%d
+  section 场地
+    借院子 :done, a1, 2027-03-01, 3d
+    搭棚接电 :a2, 2027-03-15, 4d
+  section 收书
+    贴海报 :done, b1, 2027-03-02, 2d
+    收旧书 :crit, active, b2, after b1, 10d
+    分类定价 :crit, b3, after b2, 4d
+    开市 :crit, milestone, b4, after b3, 0d
+  section 人手
+    招志愿者 :active, c1, 2027-03-05, 6d
+    排班 :c2, after c1, 3d

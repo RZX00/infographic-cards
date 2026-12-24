@@ -1,0 +1,15 @@
+%% hot: #3
+sequenceDiagram
+  autonumber
+  actor R as 读者
+  participant F as 前台
+  participant W as 书库
+  R->>F: 想借一本绝版书
+  F->>+W: 查这本在不在架
+  W-->>-F: 在，但只能馆内看
+  alt 愿意在馆内看
+    F->>R: 领阅览牌，靠窗坐
+    Note over R,F: 离馆前归还
+  else 想带走
+    F-->>R: 登记，有复本再通知
+  end

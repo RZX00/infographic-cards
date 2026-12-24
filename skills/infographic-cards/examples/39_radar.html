@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>雷达图</title>
+<link rel="stylesheet" href="assets/base.css">
+<script src="assets/cardkit.js"></script>
+<script src="assets/charts.js"></script>
+</head>
+<body>
+<script>
+Card.render({
+  size: '3x4', style: 'editorial-ivory', accent: '#1F4E79', vars: '--title:100px',
+  kicker: '示例 · 三间出租屋', meta: '39',
+  title: '没有一项最好，\n**也没有一项将就**',
+  body: (k) => k.radar({ w: k.w, h: k.h, max: 10, axes: ['采光', '安静', '离地铁', '租金', '厨房', '邻居'], series: [
+    { t: '二楼那间', hot: true, v: [8, 7, 8, 7, 7, 8] }, { t: '临街那间', v: [9, 3, 10, 5, 8, 6] }, { t: '城郊那间', v: [6, 9, 2, 10, 4, 9] }] }),
+  note: '虚构场景。各项按十分制打分，越靠外越满意；数字为二楼那间。',
+  brand: '示例',
+});
+</script>
+</body>
+</html>

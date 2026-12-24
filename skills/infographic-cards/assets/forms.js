@@ -28,7 +28,7 @@ F.archloop = ({ w, h, top, trunk, loop, flows = [], span, base }) => {
   const at = (d) => [cx + RX * Math.cos(d * Math.PI / 180), cy + RY * Math.sin(d * Math.PI / 180)], deg = (i) => -90 + i * 360 / m;
   loop.steps.forEach((q, i) => {
     const [x, y] = at(deg(i)), mid = deg(i) + 180 / m, [ax, ay] = at(mid), t = Math.atan2(RY * Math.cos(mid * Math.PI / 180), -RX * Math.sin(mid * Math.PI / 180)) * 180 / Math.PI, up = Math.sin(deg(i) * Math.PI / 180) < .1;
-    s += k.tip(ax, ay, t, 17, A) + (q.icon ? k.circle(x, y, 26, `fill="${C.bg}" stroke="${A}" stroke-opacity=".5" stroke-width="1.5"`) + k.icon(q.icon, x, y, 30) : k.bull(x, y, 18)) + k.T(x, y + (up ? -1 : 1) * (q.icon ? 50 : 42), q.t, { size: 25, cls: 'w3', fill: C.ink });
+    s += k.tip(ax, ay, t, 17, A) + (q.icon ? k.circle(x, y, 26, `data-cut fill="${C.bg}" stroke="${A}" stroke-opacity=".5" stroke-width="1.5"`) + k.icon(q.icon, x, y, 30) : k.bull(x, y, 18)) + k.T(x, y + (up ? -1 : 1) * (q.icon ? 50 : 42), q.t, { size: 25, cls: 'w3', fill: C.ink });
   });
   const id = k.id('c'); s += k.disc(cx, cy, 128, 44, { solid: A, back: 0, front: 0, wall: 14, wc: C.shade, wa: 1, rim: 0 }).replace('<ellipse ', `<ellipse id="${id}" `) + k.T(cx, cy, loop.core, { size: Math.min(34, 34 * 190 / k.measure(loop.core, 34, 900)), cls: 'w9', fill: sol, inside: id });
   if (loop.t) s += k.T(w, y0 + 12, loop.t, { size: 27, cls: 'w8', anchor: 'end' });
@@ -47,7 +47,7 @@ F.pyramid = ({ w, h, levels, deep = 'up', apex = .11, foot = .31, center = .42 }
     // 中间浓度上黑白字都不够清楚，把这一层往更浓或更淡推一点
     let a = .18 + .82 * (deep === 'up' ? u : 1 - u); const ink = k.on(flat(a)) === '#FFFFFF' ? '#FFFFFF' : C.ink; for (let j = 0; j < 12 && k.contrast(ink, flat(a * .95)) < 4.8; j++) a = Math.max(.1, Math.min(1, a + (ink === '#FFFFFF' ? .02 : -.02)));
     const [f, d] = k.tone(C.accent, [[0, a * .82], [.5, a], [1, a * .82]], H), [g, e] = k.tone(C.accent, [[0, a * .22], [1, a * .6]], V), P = [[cx - top, wy], [cx + top, wy], [cx + bot, wy + wh], [cx - bot, wy + wh]], Q = [[cx - top + 30, y], [cx + top - 30, y], [cx + top, wy], [cx - top, wy]];
-    s += d + e + k.poly(Q, `fill="${C.bg}"`) + k.poly(Q, `fill="${g}"`) + k.poly(P, `fill="${C.bg}"`) + k.poly(P, `id="${id}" fill="${f}"`);
+    s += d + e + k.poly(Q, `fill="${C.bg}" data-cut`) + k.poly(Q, `fill="${g}"`) + k.poly(P, `fill="${C.bg}" data-cut`) + k.poly(P, `id="${id}" fill="${f}"`);
     const z = Math.min(46, 46 * (top * 2 - 40) / k.measure(l.t, 46, 900)); s += k.T(cx, my - (l.d ? 16 : 0), l.t, { size: z, cls: 'w9', fill: ink, inside: id, icon: l.icon }) + (l.d ? k.T(cx, my + z * .62 + 6, l.d, { size: 20, cls: 'w4', fill: ink, inside: id }) : '');
     const e0 = cx - aw - 12, e1 = cx + aw + 12, rx = cx + foot * w + 46;
     if (l.left) { const lw = Math.max(k.measure(l.left.t, 27, 800), k.measure(l.left.d || '', 19, 400)); if (e0 - lw > 44) s += k.lead(lw + 18, my, e0 - 16, my) + k.bull(e0, my, 9); s += k.T(0, my - (l.left.d ? 14 : 0), l.left.t, { size: 27, cls: 'w8', anchor: 'start' }) + (l.left.d ? k.T(0, my + 18, l.left.d, { size: 19, cls: 'w4 mi', anchor: 'start', fill: C.body }) : ''); }
@@ -64,12 +64,12 @@ F.flywheel = ({ w, h, nodes, core, r: nr }) => {
   const cut = Math.asin((nr + 12) / R / 2) * 360 / Math.PI;
   nodes.forEach((_, i) => { const a = start + i * 360 / n + cut, b = start + (i + 1) * 360 / n - cut - 5, p = k.P(cx, cy, R, a), q = k.P(cx, cy, R, b), [f, d] = k.tone(A, [[0, .1], [1, .86]], { user: true, x1: p[0], y1: p[1], x2: q[0], y2: q[1] }); s += d + k.sector(cx, cy, R - th / 2, R + th / 2, a, b, `fill="${f}"`) + k.poly([k.P(cx, cy, R - th * .82, b - .3), k.P(cx, cy, R, b + 9 * 250 / R * .8), k.P(cx, cy, R + th * .82, b - .3)], `fill="${flat(.86)}"`); });
   const id = k.id('c'), cr = R - th - 34, [cf, cd] = k.tone(A, [[0, .8], [1, 1]], { x1: .85, y1: .1, x2: .2, y2: .95 }), z = Math.min(124, 124 * cr * 1.5 / k.measure(core.t, 124, 900));
-  s += k.circle(cx, cy, cr, `fill="${C.bg}"`) + cd + k.circle(cx, cy, cr, `id="${id}" fill="${cf}"`) + k.T(cx, cy - (core.d ? z * .24 : 0), core.t, { size: z, cls: 'w9', fill: k.on(A), inside: id }) + (core.d ? k.T(cx, cy + z * .5, core.d, { size: 23, lh: 33, cls: 'w4', fill: k.on(A), inside: id, top: true }) : '');
+  s += k.circle(cx, cy, cr, `fill="${C.bg}" data-cut`) + cd + k.circle(cx, cy, cr, `id="${id}" fill="${cf}"`) + k.T(cx, cy - (core.d ? z * .24 : 0), core.t, { size: z, cls: 'w9', fill: k.on(A), inside: id }) + (core.d ? k.T(cx, cy + z * .5, core.d, { size: 23, lh: 33, cls: 'w4', fill: k.on(A), inside: id, top: true }) : '');
   const headH = n === 4 ? Math.max(...nodes.slice(0, 2).map((q) => hOf(q, w / 2 - 20))) : 0; // 上方左右两段说明顶端对齐
   nodes.forEach((q, i) => {
     const a = start + i * 360 / n, [x, y] = k.P(cx, cy, R, a), c = Math.cos(a * Math.PI / 180), v = Math.sin(a * Math.PI / 180), i0 = k.id('n'), ink = q.hot ? k.on(A) : C.ink, [f, d] = k.tone(A, q.hot ? [[0, .84], [1, 1]] : [[0, .06], [1, .3]], { x1: .8, y1: 0, x2: .2, y2: 1 }), up = q.icon || q.n ? 16 : 0;
-    s += d + k.circle(x, y, nr, `fill="${C.bg}"`) + k.circle(x, y, nr, `id="${i0}" fill="${f}" stroke="${A}" stroke-opacity=".5" stroke-width="1.4"`);
-    s += (q.icon ? k.icon(q.icon, x, y - nr * .38, nr * .52, { dark: ink === '#FFFFFF' }) : q.n ? k.T(x, y - nr * .4, q.n, { size: 26, cls: 'w3', fill: ink, inside: i0 }) : '') + k.T(x, y + up, q.t, { size: Math.min(34, 34 * nr * 1.6 / k.measure(q.t, 34, 900)), cls: 'w9', fill: ink, inside: i0 });
+    s += d + k.circle(x, y, nr, `fill="${C.bg}" data-cut`) + k.circle(x, y, nr, `id="${i0}" fill="${f}" stroke="${A}" stroke-opacity=".5" stroke-width="1.4"`);
+    s += (q.icon ? k.icon(q.icon, x, y - nr * .38, nr * .52, { dark: k.on(ink) !== '#FFFFFF' }) : q.n ? k.T(x, y - nr * .4, q.n, { size: 26, cls: 'w3', fill: ink, inside: i0 }) : '') + k.T(x, y + up, q.t, { size: Math.min(34, 34 * nr * 1.6 / k.measure(q.t, 34, 900)), cls: 'w9', fill: ink, inside: i0 });
     // 四个节点：说明放到四角；其余：上下节点的说明跟着节点居中，左右节点的说明放在外侧
     const end = Math.abs(v) > low, side = Math.abs(c) > .3 && (n === 4 || !end), an = !side ? 'middle' : (c < 0) === end ? 'start' : 'end', lx = !side ? x : end ? (c < 0 ? 0 : w) : x + Math.sign(c) * (nr + 16), lw = !side ? (Math.abs(c) > .3 ? Math.min(R * 1.1, 2 * Math.min(x, w - x)) : w * .5) : end ? w / 2 - 20 : (c < 0 ? lx : w - lx), ls = k.wrap(q.d || '', lw, 21, 400), hd = q.h ? 1 : 0, bh = (q.d ? ls.length * 31 : 0) + hd * 46, ty = end ? (v < 0 ? y - nr - 26 - (side ? headH : bh) : n === 3 ? cy + R * 1.15 + 22 : y + nr + 26) : y - bh / 2;
     if (hd) s += k.T(lx, ty + 20, q.h, { size: 30, cls: 'w3', anchor: an }); if (q.d) s += k.T(lx, ty + hd * 46 + 15, ls, { size: 21, lh: 31, top: true, anchor: an, fill: C.body });

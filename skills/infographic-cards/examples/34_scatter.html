@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>四象限气泡图</title>
+<link rel="stylesheet" href="assets/base.css">
+<script src="assets/cardkit.js"></script>
+<script src="assets/charts.js"></script>
+</head>
+<body>
+<script>
+Card.render({
+  size: '16x9', style: 'arch-cobalt', accent: '#0B6B4F', vars: '--title:80px',
+  css: '.wide .hd{grid-template-columns:1fr!important}',
+  kicker: '示例 · 早餐摊的八样东西', meta: '34',
+  title: '好卖又赚钱的，**只有豆浆**',
+  body: (k) => k.scatter({ w: k.w, h: k.h, x: { title: '每天卖出份数', min: 0 }, y: { title: '每份毛利率', unit: '%' }, size: { t: '圆面积为每天毛利，此圆', unit: '元' },
+    mid: { x: 100, y: 50, tx: '分界', ty: '分界' }, quads: ['赚得多，卖不动', '赚得多，也好卖', '两头都不占', '好卖，不赚钱'],
+    points: [{ t: '豆浆', x: 168, y: 72, v: 360, hot: true }, { t: '油条', x: 150, y: 34, v: 150 }, { t: '包子', x: 132, y: 41, v: 210 }, { t: '茶叶蛋', x: 72, y: 38, v: 60 }, { t: '煎饼', x: 58, y: 61, v: 170 }, { t: '糯米饭', x: 36, y: 56, v: 90 }, { t: '粥', x: 84, y: 66, v: 130 }, { t: '酸奶', x: 25, y: 22, v: 20 }] }),
+  note: '虚构场景。分界线由店主设定，不是平均数。',
+  brand: '示例',
+});
+</script>
+</body>
+</html>

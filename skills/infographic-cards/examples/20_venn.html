@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>韦恩图</title>
+<link rel="stylesheet" href="assets/base.css">
+<script src="assets/cardkit.js"></script>
+<script src="assets/blocks.js"></script>
+<script src="assets/depth.js"></script>
+<script src="assets/extra.js"></script>
+</head>
+<body>
+<script>
+Card.render({
+  size: '3x4', style: 'editorial-ivory', accent: '#1F5F4A', vars: '--title:104px',
+  kicker: '示例 · 街角花店', meta: '20',
+  title: '只卖三个圈\n**都碰到的**',
+  body: (k) => k.venn({ w: k.w, h: k.h, core: { t: '周五花束', d: '下班路上顺手带走' },
+    sets: [{ t: '客人想要', d: '周末家里有花，不想费心挑' }, { t: '手上做得来', d: '两个人一小时能扎三十束' }, { t: '价钱合适', d: '一束不超过一顿饭钱' }],
+    pairs: [{ of: [0, 1], t: '婚礼花艺', d: '想要也会做，只是太贵' }, { of: [0, 2], t: '超市鲜切花', d: '便宜好拿，自己做不来' }, { of: [1, 2], t: '干花小摆件', d: '会做也便宜，没人问' }] }),
+  note: '圆的大小不表示数量。虚构场景。', brand: '示例',
+});
+</script>
+</body>
+</html>

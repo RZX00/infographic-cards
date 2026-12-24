@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>用原语拼瀑布图</title>
+<link rel="stylesheet" href="assets/base.css">
+<script src="assets/cardkit.js"></script>
+<script src="assets/charts.js"></script>
+</head>
+<body>
+<script>
+Card.render({
+  size: '16x9', style: 'arch-cobalt', accent: '#B8341B', vars: '--title:80px',
+  css: '.wide .hd{grid-template-columns:1fr!important}',
+  kicker: '示例 · 一碗面的二十八块钱', meta: '41',
+  title: '房租拿走的，**比店主多一倍**',
+  // 没有现成图型时，用比例尺、分层画布和坐标轴自行拼装：这里是瀑布图
+  body: (k) => {
+    const steps = [['定价', 28], ['食材', -9], ['人工', -7], ['房租', -8], ['店主剩下', 4]], c = k.tint(), p = k.plot(k.w, k.h), last = steps.length - 1;
+    const x = k.scale.band({ keys: steps.map((s) => s[0]), range: [70, k.w], pad: .34 }), y = k.scale.linear({ values: [0, 28], range: [k.h - 60, 60], zero: true });
+    k.axis(p, 'y', y, { at: 56, from: 70, to: k.w, title: '元' }); let level = 0;
+    steps.forEach(([t, v], i) => {
+      const total = i === 0 || i === last, a = total ? 0 : level, b = a + v, hot = t === '房租'; level = b;
+      p.mark(k.rect(x(i), Math.min(y(a), y(b)), x.w, Math.abs(y(a) - y(b)), `data-mark data-v="${v}" fill="${hot ? c.hot : c.n(total ? .25 : .62)}"`)); if (i < last) p.rule(x(i) + x.w, y(b), x(i + 1), y(b), { c: c.n(.4), w: 1.6, dash: '5 5' });
+      p.text(x.mid(i), Math.min(y(a), y(b)) - 28, k.num(v, { sign: !total }), { size: hot ? 46 : 32, cls: hot ? 'w9' : 'w7', fill: hot ? c.text : undefined }); p.text(x.mid(i), k.h - 28, t, { size: 26, cls: hot ? 'w8' : 'w5', fill: hot ? c.text : undefined });
+    });
+    return p.end('waterfall', 1);
+  },
+  note: '虚构场景，单位：元。',
+  brand: '示例',
+});
+</script>
+</body>
+</html>

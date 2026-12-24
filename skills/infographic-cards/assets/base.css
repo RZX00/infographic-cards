@@ -36,6 +36,7 @@ svg text{font-family:var(--sans);fill:var(--ink)}
 /* arch-cobalt：制图纸。点阵网格、直角、等宽编号、图签式页眉 */
 [data-style=arch-cobalt]{--r:4px;--lk:2px;--tw:800}
 [data-style=arch-cobalt] .ground{background:radial-gradient(circle,var(--line) 1.3px,transparent 1.6px) 0 0/24px 24px;opacity:.75}
+[data-style=arch-cobalt]:has([data-chart]) .ground{background:none} /* 点阵会被读成数据点 */
 [data-style=arch-cobalt] .kick{font-family:var(--mono)}
 [data-style=arch-cobalt] .kick span:first-child:before{content:"";display:inline-block;width:14px;height:14px;background:var(--accent);margin-right:14px}
 [data-style=arch-cobalt].wide .hd{display:grid;grid-template-columns:1fr 600px;column-gap:56px;border-bottom:2px solid var(--ink);padding-bottom:20px}
@@ -97,5 +98,6 @@ svg text{font-family:var(--sans);fill:var(--ink)}
 /* 景深页：去掉底纹，由 back 绘制空气层；标题轻重对比，标识放在页眉 */
 .card.air .ground{background:none}.card.air .ground>svg{position:absolute;inset:0}
 .ic{display:inline-block;vertical-align:-.2em;margin-right:.35em}
+.card.bare{overflow:visible;--paper:color-mix(in srgb,var(--ink) 6%,transparent)}
 .mark{display:inline-block;color:var(--ink);margin-right:18px;vertical-align:-1px}.mark svg{height:20px;width:auto}
 .card.air .title{font-weight:200}.card.air .title em{font-weight:900}

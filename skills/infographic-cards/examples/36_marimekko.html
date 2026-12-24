@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>马赛克图</title>
+<link rel="stylesheet" href="assets/base.css">
+<script src="assets/cardkit.js"></script>
+<script src="assets/charts.js"></script>
+</head>
+<body>
+<script>
+Card.render({
+  size: '3x4', style: 'editorial-ivory', vars: '--title:96px',
+  kicker: '示例 · 周末市集的摊位费', meta: '36',
+  title: '晚场的摊位费，\n**六成多是餐饮交的**',
+  body: (k) => k.marimekko({ w: k.w, h: k.h, unit: '元', parts: ['手作', '二手', { t: '餐饮', hot: true }],
+    cols: [{ t: '早场', v: 1200, p: [40, 45, 15] }, { t: '午场', v: 2600, p: [30, 26, 44] }, { t: '晚场', v: 2200, p: [14, 22, 64], hot: true }] }),
+  note: '虚构场景。列宽为场次总额，格高为占比，面积即金额。',
+  brand: '示例',
+});
+</script>
+</body>
+</html>

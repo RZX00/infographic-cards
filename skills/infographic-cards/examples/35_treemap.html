@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>矩形树图</title>
+<link rel="stylesheet" href="assets/base.css">
+<script src="assets/cardkit.js"></script>
+<script src="assets/charts.js"></script>
+</head>
+<body>
+<script>
+Card.render({
+  size: '16x9', style: 'swiss-mono', vars: '--title:88px',
+  kicker: '示例 · 一次旅行的花费', meta: '35',
+  title: '机票一项，就花掉三成多',
+  body: (k) => k.treemap({ w: k.w, h: k.h, unit: '元', items: [
+    { t: '交通', kids: [{ t: '机票', v: 3600, hot: true }, { t: '火车', v: 620 }, { t: '打车', v: 380 }] },
+    { t: '住宿', kids: [{ t: '海边民宿', v: 2100 }, { t: '市区酒店', v: 1150 }] },
+    { t: '吃饭', kids: [{ t: '餐馆', v: 1280 }, { t: '小吃', v: 420 }] },
+    { t: '其他', kids: [{ t: '门票', v: 540 }, { t: '伴手礼', v: 310 }] }] }),
+  note: '虚构场景。面积与金额成正比。',
+  brand: '示例',
+});
+</script>
+</body>
+</html>

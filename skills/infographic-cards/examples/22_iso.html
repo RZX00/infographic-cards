@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>轴测分层</title>
+<link rel="stylesheet" href="assets/base.css">
+<script src="assets/cardkit.js"></script>
+<script src="assets/blocks.js"></script>
+<script src="assets/depth.js"></script>
+<script src="assets/extra.js"></script>
+</head>
+<body>
+<script>
+Card.render({
+  size: '3x4', style: 'arch-cobalt', accent: '#0B6B57', vars: '--title:104px',
+  kicker: '示例 · 温室', meta: '22',
+  title: '植物长得好，\n**靠中间那层水**',
+  css: '.kick .meta{color:var(--ink)}',
+  back: (k) => k.draw(k.w, k.h, k.halo(760, 640, 600, k.C.accent, .13)),
+  body: (k) => k.iso({ w: k.w, h: k.h, layers: [
+    { t: '玻璃顶', items: [{ t: '透光' }, { t: '开窗' }], note: { t: '先挡雨，再放光', d: '夏天每天开窗两小时' } },
+    { t: '植物', items: [{ t: '番茄' }, { t: '罗勒' }, { t: '辣椒' }], note: { t: '高的靠北', d: '不挡后排的光' } },
+    { t: '水路', hot: true, items: [{ t: '滴灌' }, { t: '回收' }, { t: '定时' }], note: { t: '一条管走完全棚', d: '断水半天，叶子就卷边' } },
+    { t: '土壤', items: [{ t: '堆肥' }, { t: '蚯蚓' }, { t: '砂土' }], note: { t: '每季翻一次', d: '翻深一掌即可' } }] }),
+  note: '层间距离只为看清次序。虚构场景。', brand: '示例',
+});
+</script>
+</body>
+</html>

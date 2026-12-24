@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>鱼骨图</title>
+<link rel="stylesheet" href="assets/base.css">
+<script src="assets/cardkit.js"></script>
+<script src="assets/blocks.js"></script>
+<script src="assets/depth.js"></script>
+<script src="assets/extra.js"></script>
+</head>
+<body>
+<script>
+Card.render({
+  size: '16x9', style: 'arch-cobalt', accent: '#B4371E', vars: '--title:66px',
+  kicker: '示例 · 早餐铺', meta: '21',
+  title: '排队的人走掉，**多半因为点单慢**',
+  css: '.wide .hd{grid-template-columns:1fr!important}',
+  body: (k) => k.fishbone({ w: k.w, h: k.h, head: { t: '排队的人\n走掉', d: '早高峰，每天约二十位' },
+    bones: [
+      { t: '点单', hot: true, items: ['菜单字小，边看边问', '只有一个收银口', '找零要翻抽屉'] },
+      { t: '出餐', items: ['豆浆现磨，一锅只够八碗', '打包盒放在后厨'] },
+      { t: '位置', items: ['队伍挡住门口', '雨天没有棚'] },
+      { t: '人手', items: ['七点才到齐', '新人不熟价目'] },
+      { t: '备料', items: ['油条卖完才下第二锅'] }] }),
+  note: '人数为店主估计。虚构场景。', brand: '示例',
+});
+</script>
+</body>
+</html>

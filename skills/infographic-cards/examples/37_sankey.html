@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>桑基图</title>
+<link rel="stylesheet" href="assets/base.css">
+<script src="assets/cardkit.js"></script>
+<script src="assets/charts.js"></script>
+</head>
+<body>
+<script>
+Card.render({
+  size: '16x9', style: 'arch-cobalt', vars: '--title:80px',
+  css: '.wide .hd{grid-template-columns:1fr!important}',
+  kicker: '示例 · 图书馆一周还书', meta: '37',
+  title: '一千本书还回来，**六百二十本当天上架**',
+  body: (k) => k.sankey({ w: k.w, h: k.h, heads: ['从哪还', '先到哪', '当天结果'], unit: '本',
+    nodes: [{ id: 'a', t: '自助机' }, { id: 'b', t: '柜台' }, { id: 'c', t: '街角还书箱' }, { id: 'm', t: '自动分拣' }, { id: 'n', t: '人工分拣' }, { id: 'x', t: '当天上架' }, { id: 'y', t: '隔天再放' }, { id: 'z', t: '送去修补', pin: 'bottom' }],
+    links: [{ from: 'a', to: 'm', v: 560, hot: true }, { from: 'b', to: 'm', v: 60 }, { from: 'b', to: 'n', v: 180 }, { from: 'c', to: 'n', v: 200 }, { from: 'm', to: 'x', v: 540, hot: true }, { from: 'm', to: 'y', v: 80 }, { from: 'n', to: 'x', v: 80 }, { from: 'n', to: 'y', v: 250 }, { from: 'n', to: 'z', v: 50 }] }),
+  note: '虚构场景。带宽与册数成正比。',
+  brand: '示例',
+});
+</script>
+</body>
+</html>

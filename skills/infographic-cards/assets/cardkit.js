@@ -26,11 +26,21 @@ const STYLES = {
   'swiss-mono':        { bg: '#FBFBF9', paper: '#FFFFFF', ink: '#0B0B0B', body: '#333333', mute: '#666666', line: '#CFCFCB', accent: '#1546D8', second: '#0B0B0B', third: '#A5A5A0', deep: '#0B0B0B' },
   'system-slate':      { bg: '#E6E8EB', paper: '#F6F7F8', ink: '#14171C', body: '#434A54', mute: '#606874', line: '#C6CBD2', accent: '#CDF000', second: '#14171C', third: '#9AA2AD', deep: '#14171C' },
 };
-let C = {}, S = '';
-function applyStyle(name, accent) {
-  const s = STYLES[name]; if (!s) throw new Error(`未知风格 ${name}；可用：${Object.keys(STYLES).join(' / ')}`);
+/** 无壳模式的宿主底色：light 面向白底文档和幻灯片，dark 面向暗色页面。只用来推算颜色和遮挡，不会画出来。
+    白底写成 #FFFFFE，是为了让导出时能分清「画布色垫底」和有意画的白色；写进文件前换回 #FFFFFF */
+const HOST = { light: '#FFFFFE', dark: '#111418' };
+/** 把风格换到宿主底色上。深底时画布色反过来当墨色，保留冷暖；焦点色提亮到与底色 3.6:1，上面的白字仍不低于 4.5:1 */
+function onHost(s, accent, surface) {
+  const bg = HOST[surface]; if (!bg) throw new Error(`surface 须为 ${Object.keys(HOST).join(' 或 ')}`);
+  if (surface === 'light') return { ...s, bg };
+  const ink = (t) => mix(s.bg, bg, t), a = legible(accent, bg, 3.6);
+  return { ...s, bg, accent: a, paper: ink(.9), ink: s.bg, body: ink(.2), mute: ink(.36), line: ink(.72), second: legible(s.second, bg, 3.2), third: mix(s.third, bg, .4), deep: mix(a, bg, .5) };
+}
+let C = {}, S = '', bare = false;
+function applyStyle(name, accent, surface) {
+  let s = STYLES[name]; if (!s) throw new Error(`未知风格 ${name}；可用：${Object.keys(STYLES).join(' / ')}`);
   if (accent && !/^#[0-9a-f]{6}$/i.test(accent)) throw new Error('accent 须为 #RRGGBB');
-  S = name; const a = accent || (STYLES[name].accent), dark = lumOf(rgb(s.bg)) < .2;
+  S = name; let a = accent || (STYLES[name].accent); if (bare) { s = onHost(s, a, surface); if (surface === 'dark') a = s.accent; } const dark = lumOf(rgb(s.bg)) < .2;
   C = { ...s, accent: a, shade: a === s.accent ? s.deep : mix(a, '#000000', .74), dark, text: legible(a, s.bg), text2: legible(s.second, s.bg, 5.6), t1: mix(a, s.bg, .28), t2: mix(a, s.bg, .52), t3: mix(a, s.bg, .76), t4: mix(a, s.bg, .9), status: STATUS };
   const v = { ...Object.fromEntries(['bg', 'paper', 'ink', 'body', 'mute', 'line', 'accent', 'second', 'third', 'deep', 'text', 'text2', 't1', 't2', 't3', 't4'].map((k) => [k, C[k]])), 'on-accent': on(a), 'on-second': on(s.second), 'on-deep': on(s.deep) };
   for (const k in STATUS) { v[k] = STATUS[k]; v[`${k}-text`] = legible(STATUS[k], s.paper); }
@@ -39,6 +49,8 @@ function applyStyle(name, accent) {
 const LIGHT = '#FFFFFF', DARK = '#0B0D12';
 /** 色块上的文字色：白字对比度达到 4.5 用白字，否则取黑白中较清楚的一个 */
 const on = (bg) => (contrast(bg, LIGHT) >= 4.5 || contrast(bg, LIGHT) > contrast(bg, DARK) ? LIGHT : DARK);
+/** 模块画在整块底色 bg 上时的 [墨色, 主角色, 底色]。无壳模式没有整块底色：墨色和底色退回宿主配色，主角改用焦点色 */
+const ground = (bg, ink) => { if (bare && bg !== C.bg) return [C.ink, C.accent, C.bg]; const i = ink ?? (!bare && on(bg) === LIGHT ? C.bg : C.ink); return [i, i, bg]; };
 
 /* ---------- 文字 ---------- */
 let uid = 0;
@@ -55,11 +67,11 @@ const rich = (s) => String(s ?? '').split(/(\*\*|`|\n)/).reduce((st, w) => {
   else st.o += st.c ? esc(w) : words(w).map(esc).join('<wbr>');
   return st; }, { o: '', b: false, c: false }).o;
 const meter = document.createElement('canvas').getContext('2d');
-const cssVar = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const cssVar = (n) => (n === '--display' ? cssVar(S === 'editorial-ivory' ? '--serif' : '--sans') : getComputedStyle(document.documentElement).getPropertyValue(n).trim()); // --display 只定义在卡片上，按风格取根节点的字体
 const measure = (s, size, weight = 400, font = '--sans') => { meter.font = `${weight} ${size}px ${cssVar(font)}`; return meter.measureText(s).width; };
-function wrap(str, width, size, weight) {
+function wrap(str, width, size, weight, font) {
   const out = [];
-  for (const para of String(str).split('\n')) { let cur = ''; for (const w of words(para)) { if (cur && measure(cur + w, size, weight) > width) { out.push(cur.trimEnd()); cur = w.trimStart(); } else cur += w; } out.push(cur); }
+  for (const para of String(str).split('\n')) { let cur = ''; for (const w of words(para)) { if (cur && measure(cur + w, size, weight, font) > width) { out.push(cur.trimEnd()); cur = w.trimStart(); } else cur += w; } out.push(cur); }
   return out;
 }
 
@@ -105,7 +117,7 @@ const lightInk = (c) => /^#/.test(c || '') && lumOf(rgb(c)) > .5;
 /** 图标，(x,y) 为中心。src：内联 '<svg…>'、同目录相对路径，或 { light, dark, plate }（light 用于浅底，dark 用于深底）。
     内联图标的 currentColor 取文字色；深底上只有单一版本的图片自动加圆形白底托盘，plate 可强制开关 */
 function icon(src, x, y, size, o = {}) {
-  if (!src) return ''; const q = typeof src === 'object' ? src : { light: src }, dark = !!o.dark, s = (dark && q.dark) || q.light || q.dark, inline = /^\s*<svg/i.test(s), plate = q.plate ?? (dark && !q.dark && !inline), z = plate ? size * .66 : size, at = `x="${f(x - z / 2)}" y="${f(y - z / 2)}" width="${f(z)}" height="${f(z)}"`; let g;
+  if (!src) return ''; const q = typeof src === 'object' ? src : { light: src }, dark = o.dark ?? lightInk(C.ink), s = (dark && q.dark) || q.light || q.dark, inline = /^\s*<svg/i.test(s), plate = q.plate ?? (dark && !q.dark && !inline), z = plate ? size * .66 : size, at = `x="${f(x - z / 2)}" y="${f(y - z / 2)}" width="${f(z)}" height="${f(z)}"`; let g;
   if (inline) { const p = id('n'); g = s.trim().replace(/<svg\b([^>]*)>/i, (_, a) => `<svg ${a.replace(/\s(x|y|width|height|class|style)="[^"]*"/gi, '')} ${at}>`).replace(/\bid="([^"]+)"/g, `id="${p}$1"`).replace(/url\(#/g, `url(#${p}`).replace(/href="#/g, `href="#${p}`); }
   else g = `<image href="${esc(s)}" ${at} onload="this.dataset.ok=1" onerror="this.dataset.bad=1"/>`;
   return `<g data-icon ${o.inside ? `data-in="${o.inside}"` : ''} style="color:${plate ? DARK : dark ? LIGHT : C.ink}">${plate ? circle(x, y, size / 2, 'fill="#FFFFFF"') : ''}${g}</g>`;
@@ -117,7 +129,7 @@ const ico = (src, size = 32, o = {}) => `<span class="ic">${draw(size, size, ico
 function T(x, y, str, o = {}) {
   const size = o.size || 24, lh = o.lh || size * 1.45, cls = o.cls || 'w4', w = +(cls.match(/w(\d)/)?.[1] || 4) * 100, ls = Array.isArray(str) ? str : o.width ? wrap(str, o.width, size, w) : String(str).split('\n');
   const y0 = (o.top ? y : y - (ls.length - 1) * lh / 2) + size * .36;
-  let ic = ''; if (o.icon) { const z = o.iconSize || size * 1.2, gap = size * .4, tw = Math.max(...ls.map((l) => measure(l, size, w, /\bds\b/.test(cls) ? '--display' : '--sans'))), an = o.anchor || 'middle', x0 = an === 'start' ? x : an === 'end' ? x - tw - gap - z : x - (tw + gap + z) / 2; ic = icon(o.icon, x0 + z / 2, y0 - size * .36, z, { dark: lightInk(o.fill), inside: o.inside }); x += an === 'start' ? z + gap : an === 'end' ? 0 : (z + gap) / 2; }
+  let ic = ''; if (o.icon) { const z = o.iconSize || size * 1.2, gap = size * .4, tw = Math.max(...ls.map((l) => measure(l, size, w, /\bds\b/.test(cls) ? '--display' : '--sans'))), an = o.anchor || 'middle', x0 = an === 'start' ? x : an === 'end' ? x - tw - gap - z : x - (tw + gap + z) / 2; ic = icon(o.icon, x0 + z / 2, y0 - size * .36, z, { dark: lightInk(o.fill || C.ink), inside: o.inside }); x += an === 'start' ? z + gap : an === 'end' ? 0 : (z + gap) / 2; }
   return ic + `<text class="${cls}" font-size="${size}" text-anchor="${o.anchor || 'middle'}" ${o.ls ? `letter-spacing="${o.ls}"` : ''} ${o.inside ? `data-in="${o.inside}"` : ''} ${o.fill ? `style="fill:${o.fill}"` : ''} ${o.rot ? `transform="rotate(${f(o.rot)} ${f(x)} ${f(y)})"` : ''}>${ls.map((l, i) => `<tspan x="${f(x)}" y="${f(y0 + i * lh)}">${esc(l)}</tspan>`).join('')}</text>`;
 }
 const grad = (stops, o = {}) => { const k = id('g'); return [k, `<linearGradient id="${k}" ${o.user ? 'gradientUnits="userSpaceOnUse"' : ''} x1="${o.x1 ?? 0}" y1="${o.y1 ?? 0}" x2="${o.x2 ?? 0}" y2="${o.y2 ?? 1}">${stops.map(([p, c, a = 1]) => `<stop offset="${p}" stop-color="${c}" stop-opacity="${a}"/>`).join('')}</linearGradient>`]; };
@@ -130,23 +142,46 @@ const count = (l, lo, hi, n) => need(Array.isArray(l) && l.length >= lo && l.len
 /** 也可直接写像素，如 '2560x1440' */
 const SIZES = { '3x4': [1080, 1440], '1x1': [1080, 1080], '16x9': [1920, 1080] };
 const LIB = {};
-const kit = (w, h) => ({ w, h, C, P, T, f, esc, rich, pts, poly, circle, rect, path, line, arcD, arcArrow, arrow, elbow, arcText, sector, tip, icon, ico, grad, draw, wrap, measure, mix, on, contrast, legible, id, need, count, ...LIB });
+const kit = (w, h, auto = false) => ({ w, h, auto, style: S, C, bare, ground, P, T, f, esc, rich, pts, poly, circle, rect, path, line, arcD, arcArrow, arrow, elbow, arcText, sector, tip, icon, ico, grad, draw, wrap, measure, mix, on, contrast, legible, id, need, count, ...LIB });
 let failed = false;
 function render(spec) {
   try {
-    applyStyle(ENV.style || spec.style, ENV.accent || spec.accent);
-    const [w, h] = ENV.w && ENV.h ? [ENV.w, ENV.h] : SIZES[spec.size || '3x4'] || (/^\d{3,}x\d{3,}$/.test(spec.size) && spec.size.split('x').map(Number)) || need(0, `未知画幅 ${spec.size}`);
+    bare = !!(ENV.bare || spec.bare); applyStyle(ENV.style || spec.style, ENV.accent || spec.accent, ENV.surface || spec.surface || 'light');
+    const size = ENV.size || spec.size || '3x4', auto = size === 'auto' && !(ENV.w && ENV.h);
     if (ENV.font) ['--sans', '--serif'].forEach((n) => document.documentElement.style.setProperty(n, ENV.font));
-    const kind = w / h > 1.25 ? 'wide' : w / h > .9 ? 'square' : 'tall', el = document.createElement('main');
-    el.className = `card ${kind}${spec.back ? ' air' : ''}`; el.dataset.style = S; el.style.cssText = `width:${w}px;height:${h}px;${spec.vars || ''}`;
-    el.innerHTML = `${spec.css ? `<style>${spec.css}</style>` : ''}<div class="ground">${spec.split ? `<div style="position:absolute;inset:0 0 0 50%;background:${spec.split === true ? C.accent : spec.split}"></div>` : ''}${spec.back ? spec.back(kit(w, h)) : ''}</div>
-      <header class="hd">${spec.kicker || spec.meta ? `<div class="kick"><span>${spec.mark ? `<i class="mark">${spec.mark}</i>` : ''}${esc(spec.kicker || '')}</span>${spec.meta ? `<span class="meta">${esc(spec.meta)}</span>` : ''}</div>` : ''}${spec.title ? `<h1 class="title">${rich(spec.title)}</h1>` : ''}${spec.lede ? `<p class="lede">${rich(spec.lede)}</p>` : ''}</header>
-      <section class="bd"></section>
-      <footer class="ft">${spec.claim ? `<p class="claim">${rich(spec.claim)}</p>` : ''}${spec.note ? `<p class="src">${rich(spec.note)}</p>` : ''}${spec.brand ? `<span class="by">${esc(spec.brand)}</span>` : ''}</footer>`;
-    document.body.append(el);
-    const bd = el.querySelector('.bd'), box = bd.getBoundingClientRect(); // 先排好页眉页脚，再把剩余的真实像素交给主图
-    bd.innerHTML = spec.body(kit(box.width, box.height));
+    const own = auto && natural(spec), [w, h] = ENV.w && ENV.h ? [ENV.w, ENV.h] : auto ? ratio3(spec, own) : SIZES[size] || (/^\d{3,}x\d{3,}$/.test(size) && size.split('x').map(Number)) || need(0, `未知画幅 ${size}`);
+    const el = shell(spec, w, h), bd = el.querySelector('.bd'), box = auto && bare ? new DOMRect(0, 0, ...own) : bd.getBoundingClientRect(); // 先排好页眉页脚，再把剩余的真实像素交给主图
+    bd.innerHTML = auto && bare ? spec.body(kit(0, 0, true)) : spec.body(kit(box.width, box.height));
+    if (S === 'growth-vermilion' && bd.querySelector('[data-graph],[data-free],[data-chart]') && !/--hero/.test(spec.vars || '')) el.style.setProperty('--hero', `${Math.round(box.top - 16)}px`); // 拓扑图、数据图和 extra.js 的图型不压在色块交界上
+    if (bare) strip(el, bd, box);
   } catch (e) { failed = true; document.body.innerHTML = `<pre style="font:28px monospace;padding:40px;white-space:pre-wrap">${esc(e.stack || e)}</pre>`; report({ errors: [`生成失败：${e.message}`], warnings: [] }); throw e; }
+}
+/** 画布、页眉、页脚；主图区留空 */
+function shell(spec, w, h) {
+  const kind = w / h > 1.25 ? 'wide' : w / h > .9 ? 'square' : 'tall', el = document.createElement('main');
+  el.className = `card ${kind}${spec.back ? ' air' : ''}`; el.dataset.style = S; el.style.cssText = `width:${w}px;height:${h}px;${spec.vars || ''}`;
+  el.innerHTML = `${spec.css ? `<style>${spec.css}</style>` : ''}<div class="ground">${spec.split ? `<div style="position:absolute;inset:0 0 0 50%;background:${spec.split === true ? C.accent : spec.split}"></div>` : ''}${spec.back && !bare ? spec.back(kit(w, h)) : ''}</div>
+    ${spec.title || spec.kicker || spec.meta || spec.lede ? '<header class="hd">' : '<header class="hd" style="display:none">'}${spec.kicker || spec.meta ? `<div class="kick"><span>${spec.mark ? `<i class="mark">${spec.mark}</i>` : ''}${esc(spec.kicker || '')}</span>${spec.meta ? `<span class="meta">${esc(spec.meta)}</span>` : ''}</div>` : ''}${spec.title ? `<h1 class="title">${rich(spec.title)}</h1>` : ''}${spec.lede ? `<p class="lede">${rich(spec.lede)}</p>` : ''}</header>
+    <section class="bd"></section>
+    <footer class="ft">${spec.claim ? `<p class="claim">${rich(spec.claim)}</p>` : ''}${spec.note ? `<p class="src">${rich(spec.note)}</p>` : ''}${spec.brand ? `<span class="by">${esc(spec.brand)}</span>` : ''}</footer>`;
+  document.body.append(el); return el;
+}
+/** size 为 'auto'：先不限宽高画一遍，取图的自然尺寸 */
+function natural(spec) {
+  const e = document.createElement('div'); e.style.cssText = 'position:absolute;left:0;top:0;visibility:hidden'; document.body.append(e); e.innerHTML = spec.body(kit(0, 0, true)); const r = e.querySelector('[data-graph]')?.getBoundingClientRect(); e.remove(); need(r?.width > 1, "size: 'auto' 只用于 k.mermaid，且不写 w 和 h"); return [r.width, r.height];
+}
+/** 完整卡片取 3:4、1:1、16:9 中最合适的一种；图较大时等比放大画布，不缩小文字；三种都空出一半以上时，把画布收窄到图的比例 */
+function ratio3(spec, [nw, nh]) {
+  const best = Object.values(SIZES).map(([w, h]) => { const e = shell(spec, w, h), b = e.querySelector('.bd').getBoundingClientRect(); e.remove(); const s = Math.max(1, (w + nw - b.width) / w, (h + nh - b.height) / h), bw = b.width + w * (s - 1), bh = b.height + h * (s - 1), q = Math.min(bw / nw, bh / nh, 1.5); return { fill: nw * nh * q * q / bw / bh / s ** .5, size: [Math.ceil(w * s), Math.ceil(h * s)], spare: [bw - nw * q * 1.1, bh - nh * q * 1.16] }; }).sort((a, b) => b.fill - a.fill)[0], [W, H] = best.size;
+  return best.fill > .5 ? best.size : best.spare[1] > best.spare[0] ? [W, Math.ceil(Math.max(W * .3, H - best.spare[1]))] : [Math.ceil(Math.max(H * .5, W - best.spare[0])), H];
+}
+
+/** 去壳：主图区钉在原处，尺寸与卡片模式相同，排版因此不变；页眉、页脚、底纹和落在主图区外的 HTML 一并移除 */
+const dropped = [];
+function strip(el, bd, box) {
+  el.classList.add('bare'); for (const [k, v] of Object.entries({ position: 'absolute', margin: '0', left: `${box.left}px`, top: `${box.top}px`, width: `${box.width}px`, height: `${box.height}px` })) bd.style.setProperty(k, v, 'important');
+  el.dataset.title = el.querySelector('.title')?.textContent || ''; el.querySelectorAll('.ground,.hd,.ft').forEach((e) => e.remove());
+  [...bd.children].forEach((e) => { const r = e.getBoundingClientRect(); if (e.tagName !== 'svg' && r.height && (r.bottom <= box.top || r.top >= box.bottom || r.right <= box.left || r.left >= box.right)) { if (e.textContent.trim()) dropped.push(e.textContent.replace(/\s+/g, ' ').trim().slice(0, 16)); e.remove(); } });
 }
 
 /* ---------- 版面自检 ---------- */
@@ -224,7 +259,8 @@ function legibility(card, g, errors, name) {
 function lint() {
   const card = document.querySelector('.card'), errors = new Set(), warnings = new Set(); if (!card) return { errors: ['页面中没有 .card'], warnings: [] };
   scrollTo(0, 0);
-  const B = card.getBoundingClientRect(), W = B.width, H = B.height, safe = W > 1500 ? 44 : 34, name = (el) => `「${el.textContent.replace(/\s+/g, ' ').trim().slice(0, 16)}」`, g = glyphs(card), root = (el) => el.closest('text') || el;
+  const B = card.getBoundingClientRect(), W = B.width, H = B.height, safe = bare ? -1e6 : W > 1500 ? 44 : 34, // 无壳模式按内容裁切，没有安全区
+     name = (el) => `「${el.textContent.replace(/\s+/g, ' ').trim().slice(0, 16)}」`, g = glyphs(card), root = (el) => el.closest('text') || el;
   for (const c of g) {
     if (c.q.some(([x, y]) => x < safe || x > W - safe || y < safe || y > H - safe)) errors.add(`越出安全区：${name(c.el)}`);
     const floor = c.el.closest('.mi') ? 18 : 20; if (c.fs < floor - .5) errors.add(`字号 ${c.fs.toFixed(1)}px 低于 ${floor}px：${name(c.el)}`);
@@ -234,7 +270,9 @@ function lint() {
     if (p) { const b = p.getBoundingClientRect(), i = +p.dataset.box || 8; if (c.q.some(([x, y]) => x < b.left + i || x > b.right - i || y < b.top + i * .7 || y > b.bottom - i * .7)) errors.add(`文字越出所属色块：${name(c.el)}`); }
   }
   for (let i = 0; i < g.length; i++) for (let j = i + 1; j < g.length; j++) if (Math.abs(g[i].x - g[j].x) < 140 && Math.abs(g[i].y - g[j].y) < 140 && root(g[i].el) !== root(g[j].el) && hit(g[i].q, g[j].q)) errors.add(`文字重叠：${name(g[i].el)} 与 ${name(g[j].el)}`);
-  card.querySelectorAll('[data-line]').forEach((l) => { const m = l.getScreenCTM(), L = l.getTotalLength(); for (let d = 0; d <= L; d += 4) { const p = l.getPointAtLength(d).matrixTransform(m), c = g.find((c) => Math.abs(c.x - p.x) < c.fs && Math.abs(c.y - p.y) < c.fs && inQuad(p.x, p.y, c.q)); if (c) { errors.add(`线条穿过文字：${name(c.el)}`); break; } } });
+  /** 拓扑图和数据图中，线上标签的垫片（data-cut）已把线遮住或裁断，垫片范围内不算穿过文字 */
+  const patched = (l, p) => { const s = l.closest('[data-graph],[data-chart]'); return !!s && [...s.querySelectorAll('[data-cut]')].some((c) => { const r = c.getBoundingClientRect(); return p.x >= r.left && p.x <= r.right && p.y >= r.top && p.y <= r.bottom && l.compareDocumentPosition(c) & 4; }); };
+  card.querySelectorAll('[data-line]').forEach((l) => { const m = l.getScreenCTM(), L = l.getTotalLength(); for (let d = 0; d <= L; d += 4) { const p = l.getPointAtLength(d).matrixTransform(m), c = g.find((c) => Math.abs(c.x - p.x) < c.fs && Math.abs(c.y - p.y) < c.fs && inQuad(p.x, p.y, c.q)); if (c && !patched(l, p)) { errors.add(`线条穿过文字：${name(c.el)}`); break; } } });
   card.querySelectorAll('textPath').forEach((t) => { const L = document.querySelector(t.getAttribute('href')).getTotalLength(), n = t.parentNode.getComputedTextLength(); if (n > L) errors.add(`弧上文字超长（${Math.round(n)} > ${Math.round(L)}）：${name(t)}`); });
   const boxes = [...card.querySelectorAll('[data-box]')].map((e) => [e, e.getBoundingClientRect()]);
   boxes.forEach(([a, r], i) => { if (r.left < -1 || r.right > W + 1 || r.bottom > H + 1) errors.add(`色块越出画布：${name(a)}`); boxes.slice(i + 1).forEach(([b, q]) => { if (!a.contains(b) && !b.contains(a) && Math.min(r.right, q.right) - Math.max(r.left, q.left) > 2 && Math.min(r.bottom, q.bottom) - Math.max(r.top, q.top) > 2) errors.add(`色块重叠：${name(a)} 与 ${name(b)}`); }); });
@@ -261,9 +299,18 @@ function lint() {
   // 审美红线：阈值由已裁定的图标定，见 references/visual-grammar.md 第 3 章
   const F = form(card, g, W * H);
   if (F.frames > 4) errors.add(`红线·框太多：装文字的浅框 ${F.frames} 个，上限 4；改用间距、细线或实色块分组`);
-  if (F.block < 10 && F.leap < 5) errors.add(`红线·没有主角：最大实块 ${F.block}%（下限 10%），字号跳跃 ${F.leap} 倍（下限 5），至少满足一项`);
+  const graph = [...card.querySelectorAll('[data-graph]')], stars = graph.reduce((a, e) => a + +e.dataset.graph, 0);
+  if (graph.length && !stars) warnings.add('图中没有主角：给判断所指的节点加 :::hot，或在 Mermaid 文本中写「%% hot: 节点」');
+  if (stars > 3) warnings.add(`主角有 ${stars} 个，宜只留 1 个`);
+  // 数据图的主角由 data-hot 计数：有主角时不再要求实块或大字；没有主角时照旧按红线判
+  const charts = [...card.querySelectorAll('[data-chart]')], hots = charts.map((e) => +e.dataset.hot || 0), lead = hots.some(Boolean);
+  if (charts.length && !lead) warnings.add('数据图中没有主角：给判断所指的序列、类别或格子加 hot');
+  if (Math.max(0, ...hots) > 1) warnings.add(`一张数据图中有 ${Math.max(...hots)} 个主角，宜只留 1 个`);
+  charts.forEach((e) => JSON.parse(e.dataset.warn || '[]').forEach((t) => warnings.add(t)));
+  if (!bare && !graph.length && !lead && F.block < 10 && F.leap < 5) errors.add(`红线·没有主角：最大实块 ${F.block}%（下限 10%），字号跳跃 ${F.leap} 倍（下限 5），至少满足一项`);
   F.decor.forEach((d) => errors.add(`红线·装饰：${d}`));
-  if (card.classList.contains('air') && (F.tones < 4 || F.pitch < 3)) warnings.add(`景深不足：浓淡 ${F.tones} 种（宜不少于 4），字阶 ${F.pitch}/3（大而轻、浓而重、小而密）`);
+  if (!bare && card.classList.contains('air') && (F.tones < 4 || F.pitch < 3)) warnings.add(`景深不足：浓淡 ${F.tones} 种（宜不少于 4），字阶 ${F.pitch}/3（大而轻、浓而重、小而密）`);
+  if (dropped.length) warnings.add(`主图区以外的文字不导出：${dropped.map((t) => `「${t}」`).join('、')}`);
   const cap = Math.round(W > H * 1.25 ? 620 * Math.max(1, W * H / 2073600) : 520 * Math.max(1, W * H / 1555200)); if (g.length > cap) warnings.add(`全图 ${g.length} 字，超过上限 ${cap}`);
   return { errors: [...errors], warnings: [...warnings], form: F, chars: g.length, minFont: +Math.min(...g.map((c) => c.fs)).toFixed(1), w: W, h: H };
 }
@@ -278,7 +325,7 @@ function form(card, g, area) {
     let m = 1; if (vec) { const n = 24; let k = 0; const inv = e.getScreenCTM().inverse(); for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) if (e.isPointInFill(new DOMPoint(r.left + r.width * (i + .5) / n, r.top + r.height * (j + .5) / n).matrixTransform(inv))) k++; m = k / n / n; }
     if (solid) block = Math.max(block, a * m);
     if (g.filter((q) => q.x > r.left && q.x < r.right && q.y > r.top && q.y < r.bottom).length < 2) return;
-    solid ? solids++ : frames++;
+    solid ? solids++ : e.closest('[data-graph]') || e.hasAttribute('data-plane') || e.hasAttribute('data-mark') ? 0 : frames++; // 拓扑图的节点、k.iso 的层面和数据图的图元（data-mark：柱、格、块、带）是内容本身，不算装饰框；数据图里另加的框照常计数
   });
   /* 装饰：投影、模糊、跨色相渐变 */
   const hue = ([r, g, b]) => { const x = Math.max(r, g, b), d = x - Math.min(r, g, b); return d < 24 ? null : ((x === r ? (g - b) / d : x === g ? 2 + (b - r) / d : 4 + (r - g) / d) * 60 + 360) % 360; }, decor = new Set();
@@ -293,6 +340,7 @@ function form(card, g, area) {
 function report(r) {
   window.CARD_LINT = r;
   if (!ENV.report) { if (r.errors.length || r.warnings.length) console.warn('[infographic-cards]', r); return; }
+  if (bare && !failed) { const b = window.CARD_BARE({ ...ENV, bg: C.bg.toUpperCase() }); if (ENV.shot) return; r = { ...r, errors: [...r.errors, ...b.errors], bare: b }; }
   const dom = document.documentElement.cloneNode(true); dom.querySelectorAll('script').forEach((s) => s.remove());
   const x = new XMLHttpRequest(); x.open('POST', ENV.report, false); // 同步：保证截图前已回传
   x.send(JSON.stringify({ ...r, dom: '<!doctype html>\n' + dom.outerHTML }));

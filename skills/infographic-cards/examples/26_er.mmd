@@ -1,0 +1,27 @@
+---
+title: 每借一次，只多一行记录
+---
+erDiagram
+  direction LR
+  READER ||--o{ LOAN : 借出
+  BOOK ||--|{ COPY : 有复本
+  COPY ||--o{ LOAN : 被借
+  READER["读者"] {
+    int card_no PK "借书证号"
+    string name
+  }
+  LOAN["借阅记录"]:::hot {
+    int id PK
+    int card_no FK
+    int copy_id FK
+    date due "应还日期"
+  }
+  COPY["复本"] {
+    int copy_id PK
+    string isbn FK
+    string shelf "架位"
+  }
+  BOOK["书目"] {
+    string isbn PK
+    string title
+  }

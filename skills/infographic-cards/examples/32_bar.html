@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>发散偏差柱</title>
+<link rel="stylesheet" href="assets/base.css">
+<script src="assets/cardkit.js"></script>
+<script src="assets/charts.js"></script>
+</head>
+<body>
+<script>
+Card.render({
+  size: '3x4', style: 'growth-vermilion', vars: '--title:100px',
+  kicker: '示例 · 书店各区比去年', meta: '32',
+  title: '杂志少卖的，\n漫画补回来了',
+  body: (k) => k.bar({ w: k.w, h: k.h, unit: '本', sides: ['少卖', '多卖'], rows: [
+    { t: '漫画', v: 320, hot: true }, { t: '童书', v: 140 }, { t: '小说', v: 65 }, { t: '地图', v: 0 }, { t: '工具书', v: -48 }, { t: '杂志', v: -290 }] }),
+  note: '虚构场景。数字为今年减去年的本数，0 用空心圆标出。',
+  brand: '示例',
+});
+</script>
+</body>
+</html>

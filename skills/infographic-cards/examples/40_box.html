@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>箱线与点阵</title>
+<link rel="stylesheet" href="assets/base.css">
+<script src="assets/cardkit.js"></script>
+<script src="assets/charts.js"></script>
+</head>
+<body>
+<script>
+Card.render({
+  size: '16x9', style: 'growth-vermilion', accent: '#1546D8', vars: '--title:88px',
+  kicker: '示例 · 三条路线各走十二次', meta: '40',
+  title: '河边绕一点，但从不迟到',
+  body: (k) => k.box({ w: k.w, h: k.h, x: { title: '到公司用时，分钟', min: 0 }, groups: [
+    { t: '主干道', d: '常堵车', v: [18, 19, 20, 21, 22, 24, 27, 31, 36, 42, 49, 58] }, { t: '河边路', d: '远两公里', hot: true, v: [27, 28, 28, 29, 29, 30, 30, 31, 31, 32, 33, 35] }, { t: '高架', d: '偶尔封路', v: [16, 17, 18, 19, 20, 21, 23, 25, 28, 33, 41, 66] }] }),
+  note: '虚构场景。箱体为中间一半的次数，横线两端为最快和最慢；四十分钟以内不迟到。',
+  brand: '示例',
+});
+</script>
+</body>
+</html>

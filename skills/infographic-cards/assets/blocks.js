@@ -7,7 +7,7 @@ const box = (html, w, h, x, y, cls = '') => `<div class="${cls}" style="position
 
 /** ② 转化：真实计数漏斗，条宽严格正比于 n。stages:[{n,t,d}]；n 为 0 时画虚线空框 */
 K.funnel = ({ w, h, stages, unit = '', ink = k.C.ink, fill = k.C.accent, bg = k.C.bg, side = 300 }) => {
-  k.count(stages, 2, 6, 'stages'); const max = Math.max(...stages.map((s) => s.n)), gap = 34, bh = (h - gap * (stages.length - 1)) / stages.length, W = w - side, cx = W / 2, wd = (n) => Math.max(W * n / max, 0);
+  if (k.bare && bg !== k.C.bg) [ink, fill, bg] = k.ground(bg); k.count(stages, 2, 6, 'stages'); const max = Math.max(...stages.map((s) => s.n)), gap = 34, bh = (h - gap * (stages.length - 1)) / stages.length, W = w - side, cx = W / 2, wd = (n) => Math.max(W * n / max, 0);
   let s = ''; stages.forEach((p, i) => {
     const y = i * (bh + gap), ww = wd(p.n), q = stages[i + 1], i0 = k.id('f');
     if (q) { const v = Math.max(wd(q.n), 2); s += k.poly([[cx - ww / 2, y + bh], [cx + ww / 2, y + bh], [cx + v / 2, y + bh + gap], [cx - v / 2, y + bh + gap]], `fill="${k.mix(fill, bg, .55)}"`); }
@@ -34,7 +34,7 @@ K.ruler = ({ w, h, phases, days, left = 118, gap = 14, tick = 7 }) => {
   phases.forEach((p) => {
     const ph = p.h || (p.to - p.from) * scale, hot = /hot/.test(p.cls || '');
     if (!p.h) { s += k.rect(left - 30, y, 12, ph, `fill="${hot ? k.C.accent : k.C.third}"`); for (let d = p.from; d <= p.to; d++) { if (d === p.to && !p.last) break; const big = d === p.from || d === p.to || d % tick === 0, yy = y + (d - p.from) * scale; s += `<path d="M${left - 30 - (big ? 20 : 10)} ${k.f(yy)}h${big ? 20 : 10}" stroke="${k.C.ink}" stroke-width="${big ? 2.5 : 1.2}"/>`; if (big) s += k.T(left - 58, Math.max(12, yy + (d === p.from && y ? 8 : 0)), d, { size: 22, cls: 'w5 mono', anchor: 'end' }); } }
-    else s += k.circle(left - 24, y + ph / 2, 9, `fill="${k.C.bg}" stroke="${k.C.ink}" stroke-width="3"`);
+    else s += k.circle(left - 24, y + ph / 2, 9, `data-cut fill="${k.C.bg}" stroke="${k.C.ink}" stroke-width="3"`);
     out += `<div class="ph ${p.cls || ''}" data-box="14" style="left:${left}px;top:${k.f(y)}px;height:${k.f(ph)}px">${p.when ? `<div class="when">${k.rich(p.when)}</div>` : ''}<h3>${p.icon ? k.ico(p.icon, 40) : ''}${k.rich(p.t)}</h3>${p.html || ''}</div>`; y += ph + gap;
   });
   return `<div class="rul">${k.draw(left, h, s)}${out}</div>`;
@@ -47,7 +47,7 @@ K.river = ({ w, h, stages, rw = 330 }) => {
   const [g, gd] = k.grad([[0, k.C.third, .3], [.5, k.C.third, .85], [1, k.C.accent, 1]]); s += `<defs>${gd}</defs>` + k.poly([...edge(-1), ...edge(1).reverse()], `fill="url(#${g})"`);
   stages.forEach((p, i) => {
     const y = h - (i + .5) * sh, top = h - (i + 1) * sh; if (i < n - 1) s += k.line(0, top, w, top, `style="stroke:${k.C.ink};stroke-width:1"`);
-    s += k.circle(cx, y, 30, `fill="${p.state === 'now' ? k.C.ink : k.C.bg}" stroke="${k.C.ink}" stroke-width="3" ${p.state === 'vision' ? 'stroke-dasharray="6 6"' : ''}`) + k.T(cx, y, String(i + 1), { size: 32, cls: 'w7 ds', fill: p.state === 'now' ? k.C.bg : k.C.ink });
+    s += k.circle(cx, y, 30, `${p.state === 'now' ? '' : 'data-cut '}fill="${p.state === 'now' ? k.C.ink : k.C.bg}" stroke="${k.C.ink}" stroke-width="3" ${p.state === 'vision' ? 'stroke-dasharray="6 6"' : ''}`) + k.T(cx, y, String(i + 1), { size: 32, cls: 'w7 ds', fill: p.state === 'now' ? k.C.bg : k.C.ink });
     out += box(`<div class="rv" data-para>${p.html}</div>`, w - rw - 44, sh, rw + 44, top, 'rvw');
   });
   return `<div style="position:relative;width:${w}px;height:${h}px"><div style="position:absolute;inset:0">${k.draw(w, h, s)}</div>${out}</div>`;
@@ -60,7 +60,7 @@ K.bars = ({ w, h, rows, panels, hl = 0, max = 100, unit = '%', label = 210, gap 
   panels.forEach((p, j) => {
     const x = label + gap + j * (pw + gap); s += k.T(x, 16, p.t, { size: 26, cls: 'w7', anchor: 'start' }) + k.T(x, 52, p.d, { size: 20, anchor: 'start', fill: k.C.mute });
     s += `<path d="M${k.f(x)} ${head - 6}V${h}" stroke="${k.C.ink}" stroke-width="2"/>`;
-    p.v.forEach((v, i) => { const y = head + rh * (i + .5), bw = (pw - room) * v / max, best = v && v === Math.max(...p.v); s += v ? k.rect(x + 1, y - bh / 2, bw, bh, `fill="${i === hl ? k.C.accent : k.C.third}"`) : k.circle(x, y, 7, `fill="${k.C.bg}" stroke="${k.C.ink}" stroke-width="3"`); s += k.T(x + bw + 16, y, v.toFixed(digits) + unit, { size: 26, cls: best || i === hl ? 'w8' : 'w5', anchor: 'start', fill: i === hl ? k.C.text : k.C.ink }); });
+    p.v.forEach((v, i) => { const y = head + rh * (i + .5), bw = (pw - room) * v / max, best = v && v === Math.max(...p.v); s += v ? k.rect(x + 1, y - bh / 2, bw, bh, `fill="${i === hl ? k.C.accent : k.C.third}"`) : k.circle(x, y, 7, `data-cut fill="${k.C.bg}" stroke="${k.C.ink}" stroke-width="3"`); s += k.T(x + bw + 16, y, v.toFixed(digits) + unit, { size: 26, cls: best || i === hl ? 'w8' : 'w5', anchor: 'start', fill: i === hl ? k.C.text : k.C.ink }); });
   });
   return k.draw(w, h, s);
 };
@@ -103,15 +103,15 @@ K.descent = ({ w, h, steps }) => {
 };
 
 /** ③ 前后对照：同一对端点之间，绕行画成厚拱，直达画成一根通条。mode：'arch' 或 'direct'；ends:[{t,d}×2]；bg 为所在底色 */
-K.detour = ({ w, h, mode, ends, segs = [], mid = [], bar, bg, th = 112, foot = 92 }) => {
-  const ink = k.on(bg) === '#FFFFFF' ? k.C.bg : k.C.ink, base = h - foot, R = Math.min(w / 2, base) - 2, cx = w / 2, r = R - th / 2; let s = '';
+K.detour = ({ w, h, mode, ends, segs = [], mid = [], bar, bg: under, th = 112, foot = 92 }) => {
+  const [ink, hot, bg] = k.ground(under), base = h - foot, R = Math.min(w / 2, base) - 2, cx = w / 2, r = R - th / 2; let s = '';
   if (mode === 'arch') {
     const n = segs.length, g = 1.1, a = 180 / n; k.count(segs, 2, 4, 'segs');
-    segs.forEach((t, i) => { const a0 = 180 + i * a + (i ? g : 0), a1 = 180 + (i + 1) * a - (i < n - 1 ? g : 0); s += k.sector(cx, base, R - th, R, a0, a1, `fill="${ink}"`) + k.arcText(cx, base, r, (a0 + a1) / 2, t, { size: 34, cls: 'w7 ds', fill: k.on(ink) === '#FFFFFF' ? k.C.bg : k.C.ink, span: a * .9, ls: 3 }); });
+    segs.forEach((t, i) => { const a0 = 180 + i * a + (i ? g : 0), a1 = 180 + (i + 1) * a - (i < n - 1 ? g : 0); s += k.sector(cx, base, R - th, R, a0, a1, `fill="${ink}"`) + k.arcText(cx, base, r, (a0 + a1) / 2, t, { size: 34, cls: 'w7 ds', fill: k.bare || k.on(ink) === '#FFFFFF' ? k.C.bg : k.C.ink, span: a * .9, ls: 3 }); });
     mid.forEach((t, i) => { s += k.T(cx, base - (mid.length - 1 - i) * 66 - (i === mid.length - 1 ? 18 : 30), t, { size: i === mid.length - 1 && mid.length > 1 ? 24 : 48, cls: i === mid.length - 1 && mid.length > 1 ? 'w4' : 'w7 ds', fill: ink }); });
   } else {
-    const id = k.id('b'), y = base - th / 2, t = th * .62; const cut = Math.asin((th + 4) / r) * 180 / Math.PI; s += k.path(k.arcD(cx, base, r, 180 + cut, 360 - cut), `style="stroke:${ink};stroke-width:2.5"`, 'dash') + k.poly([[cx - R, y], [cx - R + t, base - th], [cx + R - t, base - th], [cx + R, y], [cx + R - t, base], [cx - R + t, base]], `id="${id}" fill="${ink}"`) + k.T(cx, y, bar, { size: 50, cls: 'w7 ds', fill: bg, inside: id });
-    s += k.circle(cx, base - r, 26, `fill="${ink}"`); mid.forEach((q, i) => { s += k.T(cx, base - r + 76 + i * 48, q, { size: i ? 24 : 34, cls: i ? 'w4' : 'w7 ds', fill: ink }); });
+    const id = k.id('b'), y = base - th / 2, t = th * .62; const cut = Math.asin((th + 4) / r) * 180 / Math.PI; s += k.path(k.arcD(cx, base, r, 180 + cut, 360 - cut), `style="stroke:${ink};stroke-width:2.5"`, 'dash') + k.poly([[cx - R, y], [cx - R + t, base - th], [cx + R - t, base - th], [cx + R, y], [cx + R - t, base], [cx - R + t, base]], `id="${id}" fill="${hot}"`) + k.T(cx, y, bar, { size: 50, cls: 'w7 ds', fill: hot === ink ? bg : k.on(hot), inside: id });
+    s += k.circle(cx, base - r, 26, `fill="${hot}"`); mid.forEach((q, i) => { s += k.T(cx, base - r + 76 + i * 48, q, { size: i ? 24 : 34, cls: i ? 'w4' : 'w7 ds', fill: ink }); });
   }
   ends.forEach((e, i) => { const x = i ? cx + R : cx - R, an = i ? 'end' : 'start'; s += k.T(x, base + 36, e.t, { size: 30, cls: 'w7', anchor: an, fill: ink, icon: e.icon }) + k.T(x, base + 74, e.d, { size: 22, anchor: an, fill: ink }); });
   return k.draw(w, h, s);
@@ -125,7 +125,7 @@ K.lights = ({ w, h, labels, cols, left = 128, d = 196, words = { bad: '触红灯
   cols.forEach((c, i) => {
     const x = left + i * cw, cx = x + P + d / 2, cy = top + d / 2, col = C.status[c.state], bg = c.hot ? C.status.bad : C.bg, ink = k.on(bg) === '#FFFFFF' ? '#FFFFFF' : C.ink;
     if (c.hot) { s += k.rect(x, 0, cw - 8, h, `fill="${bg}"`); labels.slice(1).forEach((_, j) => { s += `<path d="M${x + P} ${k.f(y2 + (j + 1) * rh)}H${x + cw - 8 - P}" stroke="#FFFFFF" stroke-width="1"/>`; }); s += `<path d="M${x + P} ${y2}H${x + cw - 8 - P}" stroke="#FFFFFF" stroke-width="3"/>`; }
-    if (c.state === 'warn') s += k.circle(cx, cy, d / 2 - 3, `fill="${C.paper}" stroke="${C.ink}" stroke-width="6"`) + `<path d="${k.arcD(cx, cy, d / 2 - 6, 0, 180)}Z" fill="${col}"/>`;
+    if (c.state === 'warn') s += k.circle(cx, cy, d / 2 - 3, `fill="${k.bare ? 'none' : C.paper}" stroke="${C.ink}" stroke-width="6"`) + `<path d="${k.arcD(cx, cy, d / 2 - 6, 0, 180)}Z" fill="${col}"/>`;
     else s += k.circle(cx, cy, d / 2, c.state === 'ok' ? `fill="none" stroke="${col}" stroke-width="8"` : `fill="${c.hot ? '#FFFFFF' : col}"`);
     const fy = c.state === 'warn' ? cy - d * .2 : cy; s += k.T(cx, fy, c.fact, { size: c.fs || (c.state === 'warn' ? 50 : 64), cls: 'w9', fill: c.hot ? C.status.bad : c.state === 'bad' ? '#FFFFFF' : C.ink });
     s += k.T(x + P, y1 + 12, `${c.id} ${words[c.state]}`, { size: 21, cls: 'w4 mono', anchor: 'start', fill: ink }) + k.T(x + P, y1 + 54, c.t, { size: 32, cls: 'w8', anchor: 'start', fill: ink, icon: c.icon });
@@ -135,12 +135,12 @@ K.lights = ({ w, h, labels, cols, left = 128, d = 196, words = { bad: '触红灯
 };
 
 /** ③ 定位：两条细轴切出四格，主角是唯一的大实心圆，其余为小点；hot 可用 mark:{w,h,svg} 放标识正本。x/y:[低端,高端]；points:[{x,y,t,d,hot,r,ghost,w}]，坐标 0–1 */
-K.plane = ({ w, h, x, y, points, ink = k.C.ink, bg = k.C.bg }) => {
-  const A = 40, X = (v) => v * w, Y = (v) => A + (1 - v) * (h - 2 * A), soft = k.mix(ink, bg, .18); let s = `<path d="M0 ${k.f(Y(.5))}H${w}M${w / 2} ${A}V${h - A}" stroke="${ink}" stroke-width="2"/>`;
+K.plane = ({ w, h, x, y, points, ink: over = k.C.ink, bg: under = k.C.bg }) => {
+  const [ink, hot, bg] = k.ground(under, over), sol = hot === ink ? bg : k.on(hot), A = 40, X = (v) => v * w, Y = (v) => A + (1 - v) * (h - 2 * A), soft = k.mix(ink, bg, .18); let s = `<path d="M0 ${k.f(Y(.5))}H${w}M${w / 2} ${A}V${h - A}" stroke="${ink}" stroke-width="2"/>`;
   s += k.T(w / 2, 14, y[1], { size: 24, cls: 'w7', fill: ink }) + k.T(w / 2, h - 14, y[0], { size: 24, fill: soft }) + k.T(0, Y(.5) + 26, x[0], { size: 24, anchor: 'start', fill: soft }) + k.T(w, Y(.5) + 26, x[1], { size: 24, cls: 'w7', anchor: 'end', fill: ink });
   points.forEach((p) => {
     const cx = X(p.x), cy = Y(p.y), a = k.id('p'), r = p.r || 9;
-    if (p.hot) { s += k.circle(cx, cy, r, `id="${a}" fill="${ink}"`) + (p.mark ? `<g data-mark transform="translate(${k.f(cx - r * .74)} ${k.f(cy - r * .2 - r * .74 * p.mark.h / p.mark.w)}) scale(${k.f(r * 1.48 / p.mark.w * 1000) / 1000})" style="color:${bg}">${p.mark.svg}</g>` : k.T(cx, cy - (p.d ? 22 : 0), p.t, { size: r * .56, cls: 'w9', fill: bg, inside: a })) + (p.d ? k.T(cx, cy + r * .36, p.d, { size: 23, lh: 32, cls: 'w5', fill: bg, inside: a }) : ''); return; }
+    if (p.hot) { s += k.circle(cx, cy, r, `id="${a}" fill="${hot}"`) + (p.mark ? `<g data-mark transform="translate(${k.f(cx - r * .74)} ${k.f(cy - r * .2 - r * .74 * p.mark.h / p.mark.w)}) scale(${k.f(r * 1.48 / p.mark.w * 1000) / 1000})" style="color:${sol}">${p.mark.svg}</g>` : k.T(cx, cy - (p.d ? 22 : 0), p.t, { size: r * .56, cls: 'w9', fill: sol, inside: a })) + (p.d ? k.T(cx, cy + r * .36, p.d, { size: 23, lh: 32, cls: 'w5', fill: sol, inside: a }) : ''); return; }
     s += k.circle(cx, cy, r, p.ghost ? `fill="none" stroke="${ink}" stroke-width="2.5"` : `fill="${ink}"`) + k.T(cx + r + 14, cy, p.t, { size: 27, cls: 'w7', anchor: 'start', fill: ink, icon: p.icon }) + (p.d ? k.T(cx + r + 14, cy + 38, p.d, { size: 22, lh: 32, top: true, width: p.w || 300, anchor: 'start', fill: soft }) : '');
   });
   return k.draw(w, h, s);
@@ -151,7 +151,7 @@ K.tiers = ({ w, h, tiers, step = 72, gap = 8 }) => {
   const n = tiers.length, th = (h - gap * (n - 1)) / n, { C } = k; let s = '';
   tiers.forEach((t, i) => {
     const y = h - (i + 1) * th - i * gap, x = i * step, ww = w - x, open = t.state === 'open', fill = t.state === 'solid' ? C.accent : t.state === 'half' ? C.t3 : C.bg, ink = open ? C.ink : k.on(fill), a = k.id('t');
-    s += k.rect(x + (open ? 1.5 : 0), y + (open ? 1.5 : 0), ww - (open ? 3 : 0), th - (open ? 3 : 0), `id="${a}" fill="${fill}" ${open ? `stroke="${C.ink}" stroke-width="3" stroke-dasharray="9 8"` : ''}`) + k.T(x + 28, y + th / 2 - 18, t.t, { size: 29, cls: 'w8', anchor: 'start', fill: ink, inside: a, icon: t.icon }) + k.T(x + 28, y + th / 2 + 22, t.d, { size: 22, anchor: 'start', fill: ink, inside: a }) + k.T(w - 28, y + th / 2, t.tag, { size: 26, cls: 'w8', anchor: 'end', fill: ink, inside: a });
+    s += k.rect(x + (open ? 1.5 : 0), y + (open ? 1.5 : 0), ww - (open ? 3 : 0), th - (open ? 3 : 0), `id="${a}" fill="${fill}" ${open ? `data-cut stroke="${C.ink}" stroke-width="3" stroke-dasharray="9 8"` : ''}`) + k.T(x + 28, y + th / 2 - 18, t.t, { size: 29, cls: 'w8', anchor: 'start', fill: ink, inside: a, icon: t.icon }) + k.T(x + 28, y + th / 2 + 22, t.d, { size: 22, anchor: 'start', fill: ink, inside: a }) + k.T(w - 28, y + th / 2, t.tag, { size: 26, cls: 'w8', anchor: 'end', fill: ink, inside: a });
   });
   return k.draw(w, h, s);
 };

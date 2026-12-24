@@ -1,0 +1,21 @@
+classDiagram
+  class 馆藏 {
+    <<abstract>>
+    +编号: string
+    +能否外借() bool
+  }
+  class 图书:::hot {
+    +作者: string
+    +能否外借() bool
+  }
+  class 期刊 {
+    +期号: int
+    +能否外借() bool
+  }
+  class 书架 {
+    -位置: string
+    +上架(馆藏) void
+  }
+  馆藏 <|-- 图书
+  馆藏 <|-- 期刊
+  书架 "1" o-- "0..*" 馆藏 : 存放

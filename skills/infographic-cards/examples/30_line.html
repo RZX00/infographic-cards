@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>折线与区间带</title>
+<link rel="stylesheet" href="assets/base.css">
+<script src="assets/cardkit.js"></script>
+<script src="assets/charts.js"></script>
+</head>
+<body>
+<script>
+Card.render({
+  size: '16x9', style: 'editorial-ivory', vars: '--title:80px',
+  css: '.wide .hd{grid-template-columns:1fr!important}',
+  kicker: '示例 · 三家花店的周销量', meta: '30',
+  title: '开始送货以后，**桥头店反超**',
+  body: (k) => k.line({ w: k.w, h: k.h,
+    x: ['2026-01', '2026-02', '2026-03', '2026-04', '2026-05', '2026-06', '2026-07', '2026-08', '2026-09', '2026-10', '2026-11', '2026-12'],
+    y: { title: '每周卖出多少束', min: 0 },
+    series: [
+      { t: '桥头店', hot: true, v: [60, 64, 66, 70, 96, 118, 131, 140, 152, 160, 170, 182] },
+      { t: '车站店', v: [110, 112, 108, 115, 113, 116, 112, 118, 114, 117, 118, 120] },
+      { t: '学校店', v: [82, 90, 96, 94, 92, 60, 38, 44, 88, 96, 98, 101] }],
+    from: '2026-10', band: { t: '预计', lo: [null, null, null, null, null, null, null, null, null, 160, 158, 156], hi: [null, null, null, null, null, null, null, null, null, 160, 184, 210] },
+    marks: [{ at: '2026-05', t: '开始送货', d: '三公里内当天到' }] }),
+  note: '虚构场景。虚线和色带为预计，其余为实际销量。',
+  brand: '示例',
+});
+</script>
+</body>
+</html>

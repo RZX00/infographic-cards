@@ -21,11 +21,11 @@ D.ring = (cx, cy, rx, ry, half, o = {}) => { const c = o.c || k.C.accent, back =
 /** 汇聚光束：上宽下窄或上窄下宽的收腰面 */
 D.beam = (x0, y0, w0, x1, y1, w1, stops, c = k.C.accent, bend = .5) => { const [f, d] = tone(c, stops), dy = (y1 - y0) * bend, P = (s) => `${k.f(x0 + s * w0 * (w0 > w1 ? .62 : 1))} ${k.f(y0 + dy)} ${k.f(x1 + s * w1 * (w1 > w0 ? .62 : 1))} ${k.f(y1 - dy)}`; const r = (s) => `${k.f(x1 + s * w1 * (w1 > w0 ? .62 : 1))} ${k.f(y1 - dy)} ${k.f(x0 + s * w0 * (w0 > w1 ? .62 : 1))} ${k.f(y0 + dy)}`; return `${d}<path d="M${k.f(x0 - w0)} ${y0}C${P(-1)} ${k.f(x1 - w1)} ${y1}H${k.f(x1 + w1)}C${r(1)} ${k.f(x0 + w0)} ${y0}Z" fill="${f}"/>`; };
 /** 环心节点：淡环、细圈、实心 */
-D.bull = (x, y, r = 16, c = k.C.accent, bg = k.C.bg) => k.circle(x, y, r, `fill="${bg}"`) + k.circle(x, y, r, `fill="${c}" fill-opacity=".22" stroke="${c}" stroke-opacity=".55" stroke-width="1.2"`) + k.circle(x, y, r * .42, `fill="${c}"`);
+D.bull = (x, y, r = 16, c = k.C.accent, bg = k.C.bg) => k.circle(x, y, r, `fill="${bg}" data-cut`) + k.circle(x, y, r, `fill="${c}" fill-opacity=".22" stroke="${c}" stroke-opacity=".55" stroke-width="1.2"`) + k.circle(x, y, r * .42, `fill="${c}"`);
 /** 点线引针 */
 D.lead = (x1, y1, x2, y2, c = k.C.accent) => k.line(x1, y1, x2, y2, `style="stroke:${c};stroke-width:1.6"`, 'dot');
 /** 透视平板：上边窄、下边宽，带前立面 */
-D.slab = (cx, y, w0, w1, h, o = {}) => { const c = o.c || k.C.accent, [f, d] = tone(c, [[0, o.back ?? .1], [1, o.front ?? .4]]), [e, g] = tone(o.wc || c, [[0, o.wa ?? .9], [.5, (o.wa ?? .9) * .9], [1, o.wa ?? .9]], H), a = [[cx - w0 / 2, y], [cx + w0 / 2, y], [cx + w1 / 2, y + h], [cx - w1 / 2, y + h]], W = o.wall ?? 8; return d + g + k.poly(a, `fill="${o.base || k.C.bg}"`) + k.poly(a, `fill="${f}" ${o.id ? `id="${o.id}"` : ''} ${o.dash ? `stroke="${c}" stroke-width="2" stroke-dasharray="8 7"` : ''}`) + (W ? k.rect(cx - w1 / 2, y + h, w1, W, `fill="${o.base || k.C.bg}"`) + k.rect(cx - w1 / 2, y + h, w1, W, `fill="${e}" ${o.wid ? `id="${o.wid}"` : ''} ${o.dash ? `stroke="${c}" stroke-width="2" stroke-dasharray="8 7"` : ''}`) : ''); };
+D.slab = (cx, y, w0, w1, h, o = {}) => { const c = o.c || k.C.accent, [f, d] = tone(c, [[0, o.back ?? .1], [1, o.front ?? .4]]), [e, g] = tone(o.wc || c, [[0, o.wa ?? .9], [.5, (o.wa ?? .9) * .9], [1, o.wa ?? .9]], H), a = [[cx - w0 / 2, y], [cx + w0 / 2, y], [cx + w1 / 2, y + h], [cx - w1 / 2, y + h]], W = o.wall ?? 8; return d + g + k.poly(a, `fill="${o.base || k.C.bg}" data-cut`) + k.poly(a, `fill="${f}" ${o.id ? `id="${o.id}"` : ''} ${o.dash ? `stroke="${c}" stroke-width="2" stroke-dasharray="8 7"` : ''}`) + (W ? k.rect(cx - w1 / 2, y + h, w1, W, `fill="${o.base || k.C.bg}" data-cut`) + k.rect(cx - w1 / 2, y + h, w1, W, `fill="${e}" ${o.wid ? `id="${o.wid}"` : ''} ${o.dash ? `stroke="${c}" stroke-width="2" stroke-dasharray="8 7"` : ''}`) : ''); };
 const two = (x, y, t, d, o = {}) => k.T(x, y, t, { size: o.size || 30, cls: o.cls || 'w3', anchor: o.anchor, fill: o.fill, icon: o.icon }) + (d ? k.T(x, y + (o.gap || 34), d, { size: o.sub || 19, lh: 29, top: true, cls: 'w4 mi', anchor: o.anchor, fill: o.dim || o.fill || k.C.body }) : '');
 
 /** 汇聚与沉淀（10）：上层托盘 → 收腰光束 → 实心核心 → 底部承载盘。竖版。
@@ -43,11 +43,11 @@ D.hourglass = ({ w, h, from, gate, via = [], core, wings = [], to }) => {
   s += D.disc(cx, y1, W, 124, { back: .02, front: .24, rim: 4 }) + k.T(cx, y1 - 74, from.t, { size: 34, cls: 'w8' });
   const r = Math.min(82, W * 2 / N * .43), fs = Math.min(23, ...from.items.map((q) => 23 * (r * 1.74) / k.measure(q.t, 23, 700)));
   from.items.forEach((q, i) => { const u = (i - (N - 1) / 2) / ((N - 1) / 2), x = cx + u * W * big, y = y1 + 34 - u * u * 38, g = k.id('o'), up = q.icon ? 20 : 0; s += `<radialGradient id="${g}"><stop offset="0" stop-color="${A}" stop-opacity="0"/><stop offset=".7" stop-color="${A}" stop-opacity=".05"/><stop offset="1" stop-color="${A}" stop-opacity=".46"/></radialGradient>` + k.circle(x, y, r, `fill="url(#${g})"`) + (q.icon ? k.icon(q.icon, x, y - r * .4, r * .5) : '') + two(x, y - 6 + up, q.t, q.d, { size: fs, gap: up ? 29 : 31, cls: 'w7', dim: C.ink }); });
-  if (gate) s += k.poly([[cx - 84, y1 + 138], [cx, y1 + 160], [cx + 84, y1 + 138], [cx, y1 + 206]], `fill="${C.paper}"`) + k.T(cx, y1 + 175, gate, { size: 24, cls: 'w7' });
+  if (gate) s += k.poly([[cx - 84, y1 + 138], [cx, y1 + 160], [cx + 84, y1 + 138], [cx, y1 + 206]], `fill="${k.bare ? C.bg : C.paper}" data-cut`) + k.T(cx, y1 + 175, gate, { size: 24, cls: 'w7' });
   // 中层轨道
   if (V) s += D.ring(cx, y2, W * .66, 52, 'front'); via.forEach((t, i) => { const u = (i - (V - 1) / 2) / (V / 2), x = cx + u * W * .66, y = y2 + 52 * Math.sqrt(1 - u * u), q = t.t || t; s += D.bull(x, y, 17) + k.T(x, y - 42, q, { size: V > 4 ? 23 : 26, cls: 'w3', fill: C.ink, icon: t.icon }); });
   // 核心
-  const id = k.id('c'); s += D.disc(cx, y3, cr, 54, { solid: A, back: 0, front: 0, wall: 16, wc: C.shade, wa: 1, rim: 0 }).replace('<ellipse ', `<ellipse id="${id}" `) + D.ring(cx, y3, cr, 54, 'front', { c: C.paper, width: 2 }) + k.T(cx, y3, core, { size: 46, cls: 'w9', fill: sol, inside: id });
+  const id = k.id('c'); s += D.disc(cx, y3, cr, 54, { solid: A, back: 0, front: 0, wall: 16, wc: C.shade, wa: 1, rim: 0 }).replace('<ellipse ', `<ellipse id="${id}" `) + D.ring(cx, y3, cr, 54, 'front', { c: k.bare ? sol : C.paper, width: 2 }) + k.T(cx, y3, core, { size: 46, cls: 'w9', fill: sol, inside: id });
   wings.forEach((q, i) => { const g = i ? 1 : -1, x = cx + g * (W - 6); s += D.bull(x, y3, 17) + k.T(x - g * 32, y3, q.t, { size: 32, cls: 'w8', anchor: i ? 'end' : 'start' }); q.li.forEach((t, j) => { const y = y3 + (j - (q.li.length - 1) / 2) * 27; s += k.T(i ? cx + 206 : cx - W + 116, y, t, { size: 19, cls: 'w4 mi', anchor: 'start', fill: C.ink }); }); });
   // 底层
   s += k.T(cx, y4 - 8, to.t, { size: 40, cls: 'w9' }) + (to.d ? k.T(cx, y4 + 34, to.d, { size: 22, cls: 'w3', fill: C.ink }) : '');
@@ -81,7 +81,7 @@ D.stage = ({ w, h, hosts, gap, access, bus, lower = [], layers = [] }) => {
   return k.draw(w, h, s);
 };
 /** 一行「图标 + 名称」，整体居中；超宽时等比缩小间距 */
-const chips = (x, y, list, max, o = {}) => { const z = o.size || 20, iw = (q) => (q.icon ? z * 1.25 + 7 : 0) + k.measure(q.t, z, 500), ws = list.map(iw), sum = ws.reduce((a, b) => a + b, 0), gap = Math.min(o.gap || 24, (max - sum) / Math.max(1, list.length - 1)); k.need(gap >= 8 || list.length < 2, `一行放不下：${list.map((q) => q.t).join('、')}`); let p = x - (sum + gap * (list.length - 1)) / 2, s = ''; list.forEach((q, i) => { s += (q.icon ? k.icon(q.icon, p + z * .625, y, z * 1.25, { dark: o.fill && o.fill !== k.C.ink }) : '') + k.T(p + (q.icon ? z * 1.25 + 7 : 0), y, q.t, { size: z, cls: 'w5', anchor: 'start', fill: o.fill || k.C.ink }); p += ws[i] + gap; }); return s; };
+const chips = (x, y, list, max, o = {}) => { const z = o.size || 20, iw = (q) => (q.icon ? z * 1.25 + 7 : 0) + k.measure(q.t, z, 500), ws = list.map(iw), sum = ws.reduce((a, b) => a + b, 0), gap = Math.min(o.gap || 24, (max - sum) / Math.max(1, list.length - 1)); k.need(gap >= 8 || list.length < 2, `一行放不下：${list.map((q) => q.t).join('、')}`); let p = x - (sum + gap * (list.length - 1)) / 2, s = ''; list.forEach((q, i) => { s += (q.icon ? k.icon(q.icon, p + z * .625, y, z * 1.25, { dark: k.on(o.fill || k.C.ink) !== '#FFFFFF' }) : '') + k.T(p + (q.icon ? z * 1.25 + 7 : 0), y, q.t, { size: z, cls: 'w5', anchor: 'start', fill: o.fill || k.C.ink }); p += ws[i] + gap; }); return s; };
 D.chips = (o) => chips(o.x, o.y, o.items, o.w, o);
 
 /** 远去的球（02）：2–4 个圆共用一对切线，越远越小越淡，表示范围收窄。竖版。
@@ -89,13 +89,13 @@ D.chips = (o) => chips(o.x, o.y, o.items, o.w, o);
 D.recede = ({ w, h, near, mid, far, steps = [near, mid, far].filter(Boolean), aside }) => {
   const { C } = k, A = C.accent, N = steps.length, ax = w * .31, ay = h * .585, ar = 318, bx = w * .914, by = h * .1, br = 60, ts = { 2: [0, .8], 3: [0, .62, 1], 4: [0, .52, .8, 1] }[N], L = Math.hypot(bx - ax, by - ay), th = Math.atan2(by - ay, bx - ax) * 180 / Math.PI, be = Math.acos((ar - br) / L) * 180 / Math.PI; k.count(steps, 2, 4, 'steps'); let s = '';
   const B = ts.map((t) => [ax + (bx - ax) * t, ay + (by - ay) * t, ar + (br - ar) * t]), end = B[N - 1], arc = (r, a0, a1, o) => `<path d="${k.arcD(ax, ay, r, a0, a1)}" fill="none" stroke="${C.ink}" stroke-opacity="${o}" stroke-width="1.4"/>`;
-  s += arc(L * ts[1], N > 3 ? -44 : -84, -6, .3) + (N > 2 ? arc(L, -62, -14, .2) : '') + arc(L * 1.22, -58, -18, .1);
+  s += arc(L * ts[1], N > 3 ? -44 : -84, -6, .3) + (N > 2 ? k.bare ? arc(L, -52, -22, .2) : arc(L, -62, -14, .2) : '') + (k.bare ? '' : arc(L * 1.22, -58, -18, .1)); // 最外一道弧靠画布边缘收尾，无壳时不画
   const [cone, cd] = gr([[0, A, .5], [.6, A, .2], [1, A, .05]], { user: true, x1: ax, y1: ay, x2: bx, y2: by }); s += cd + k.poly([k.P(ax, ay, ar, th - be), k.P(end[0], end[1], end[2], th - be), k.P(end[0], end[1], end[2], th + be), k.P(ax, ay, ar, th + be)], `fill="${cone}"`);
   // 由远到近绘制，近处遮住远处
   for (let i = N - 1; i >= 0; i--) {
     const [x, y, r] = B[i], q = steps[i], last = i === N - 1 && N > 2, pale = N > 2 ? last : false, i0 = k.id('b'), c = i ? A : C.ink, o = !i ? [.84, 1] : pale ? [.12, .42] : i > 1 ? [.76, .9] : [.76, 1], [f, d] = gr([[0, c, o[0]], [1, c, o[1]]], { x1: .85, y1: .1, x2: .2, y2: .95 }), ink = pale ? C.ink : k.on(c);
-    s += d + k.circle(x, y, r, `fill="${C.bg}"`) + k.circle(x, y, r, `id="${i0}" fill="${f}"`);
-    if (!i) { const li = q.li || [], cols = li.length > 3 ? 2 : 1, rows = Math.ceil(li.length / cols), fs = rows > 2 ? 30 : 35, st = rows > 2 ? 48 : 58, up = Math.max(0, rows - 2) * 24; s += k.T(x, y - 96 - up, q.t, { size: Math.min(124, 124 * 400 / k.measure(q.t, 124, 900)), cls: 'w9', fill: '#FFFFFF', inside: i0, icon: q.icon }); li.forEach((t, j) => { s += k.T(x + (cols > 1 ? (j % 2 ? 108 : -108) : 0), y + 32 - up + Math.floor(j / cols) * st, t, { size: fs, cls: 'w3', fill: '#FFFFFF', inside: i0 }); }); s += k.T(x, y + 32 - up + rows * st + 20, q.d, { size: 20, lh: 32, cls: 'w4', fill: '#FFFFFF', inside: i0 }); }
+    s += d + k.circle(x, y, r, `fill="${C.bg}" data-cut`) + k.circle(x, y, r, `id="${i0}" fill="${f}"`);
+    if (!i) { const near = k.on(C.ink), li = q.li || [], cols = li.length > 3 ? 2 : 1, rows = Math.ceil(li.length / cols), fs = rows > 2 ? 30 : 35, st = rows > 2 ? 48 : 58, up = Math.max(0, rows - 2) * 24; s += k.T(x, y - 96 - up, q.t, { size: Math.min(124, 124 * 400 / k.measure(q.t, 124, 900)), cls: 'w9', fill: near, inside: i0, icon: q.icon }); li.forEach((t, j) => { s += k.T(x + (cols > 1 ? (j % 2 ? 108 : -108) : 0), y + 32 - up + Math.floor(j / cols) * st, t, { size: fs, cls: 'w3', fill: near, inside: i0 }); }); s += k.T(x, y + 32 - up + rows * st + 20, q.d, { size: 20, lh: 32, cls: 'w4', fill: near, inside: i0 }); }
     else if (q.u) { const z = Math.min(58, r * .367), ox = i === 1 ? 14 : N > 3 ? 18 : 5; s += k.T(x + ox, y - r * .165, q.n, { size: z, cls: 'w3', fill: ink, inside: i0, icon: q.icon }) + k.T(x + ox, y + r * .215, q.u, { size: Math.max(20, z * .483), cls: 'w8', fill: ink, inside: i0 }); }
     else s += k.T(x, y, q.n, { size: Math.min(30, r * .5), cls: 'w8', fill: ink, inside: i0, icon: q.icon });
   }
@@ -109,18 +109,18 @@ D.recede = ({ w, h, near, mid, far, steps = [near, mid, far].filter(Boolean), as
 };
 
 /** 衰减拱与直达束（03）：mode arch 时浓度沿拱递减，表示每转述一次少一层；direct 时浓度不变。ends:[{t,d}×2] */
-D.decay = ({ w, h, mode, bg, ends, segs = [], big = [], small, bar }) => {
-  const { C } = k, ink = k.on(bg) === '#FFFFFF' ? C.bg : C.ink, base = h - 96, R = Math.min(w / 2 - 8, base - 34), th = 116, r = R - th / 2, cx = w / 2; let s = '';
+D.decay = ({ w, h, mode, bg: under, ends, segs = [], big = [], small, bar }) => {
+  const { C } = k, [ink, hot, bg] = k.ground(under), base = h - 96, R = Math.min(w / 2 - 8, base - 34), th = 116, r = R - th / 2, cx = w / 2; let s = '';
   const half = (q, a, wd) => `<path d="${k.arcD(cx, base, q, 180, 360)}" fill="none" stroke="${ink}" stroke-opacity="${a}" stroke-width="${wd}"/>`;
-  const [ff, fd] = gr(mode === 'arch' ? [[0, ink, .1], [1, ink, 0]] : [[0, ink, 0], [1, ink, .2]], { x1: 0, y1: 0, x2: 0, y2: 1 });
+  const [ff, fd] = gr(mode === 'arch' ? [[0, ink, .1], [1, ink, 0]] : [[0, hot, 0], [1, hot, .2]], { x1: 0, y1: 0, x2: 0, y2: 1 });
   s += fd + `<path d="${k.arcD(cx, base, mode === 'arch' ? R - th - 14 : r, 180, 360)}Z" fill="${ff}"/>` + half(R + 16, .34, 1.4) + half(R + 32, .16, 1.2);
   const foot = (x, a) => D.glow(x, base + 4, 150, ink, a, 26); s += foot(cx - R + th / 2, mode === 'arch' ? .4 : .28) + foot(cx + R - th / 2, mode === 'arch' ? .14 : .28);
   if (mode === 'arch') {
     const [f, d] = gr([[0, ink, 1], [.35, ink, .8], [.7, ink, .36], [1, ink, .1]], { user: true, x1: cx - R, y1: 0, x2: cx + R, y2: 0 }), n = segs.length, a = 180 / n; s += d;
     segs.forEach((t, i) => { const a0 = 180 + i * a + (i ? 1 : 0), a1 = 180 + (i + 1) * a - (i < n - 1 ? 1 : 0), dark = i < n * .5; s += k.sector(cx, base, R - th, R, a0, a1, `fill="${f}"`) + k.arcText(cx, base, r, (a0 + a1) / 2, t, { size: 34, cls: 'w9 ds', fill: dark ? bg : C.ink, span: a * .9, ls: 3 }); });
   } else {
-    const id = k.id('b'), y = base - th / 2, e = th * .55; s += half(r, .9, 1.8) + k.poly([[cx - R, y], [cx - R + e, base - th], [cx + R - e, base - th], [cx + R, y], [cx + R - e, base], [cx - R + e, base]], `id="${id}" fill="${ink}"`) + k.T(cx, y, bar, { size: 58, cls: 'w9 ds', fill: C.text, inside: id });
-    s += D.bull(cx, base - r, 26, ink, bg);
+    const id = k.id('b'), y = base - th / 2, e = th * .55; s += half(r, .9, 1.8) + k.poly([[cx - R, y], [cx - R + e, base - th], [cx + R - e, base - th], [cx + R, y], [cx + R - e, base], [cx - R + e, base]], `id="${id}" fill="${hot}"`) + k.T(cx, y, bar, { size: 58, cls: 'w9 ds', fill: hot === ink ? C.text : k.on(hot), inside: id });
+    s += D.bull(cx, base - r, 26, hot, bg);
   }
   const y0 = mode === 'arch' ? base - 158 : base - r + 116; big.forEach((t, i) => { s += k.T(cx, y0 + i * 66, t, { size: mode === 'arch' ? 54 : 43, cls: 'w2 ds', fill: ink }); }); s += k.T(cx, y0 + big.length * 66 - (mode === 'arch' ? 2 : 12), small, { size: 22, cls: 'w4', fill: ink });
   ends.forEach((e, i) => { const x = i ? cx + R : cx - R, an = i ? 'end' : 'start'; s += k.T(x, base + 42, e.t, { size: 34, cls: 'w8', anchor: an, fill: ink, icon: e.icon }) + k.T(x, base + 80, e.d, { size: 20, cls: 'w4', anchor: an, fill: ink }); });
@@ -128,13 +128,13 @@ D.decay = ({ w, h, mode, bg, ends, segs = [], big = [], small, bar }) => {
 };
 
 /** 光场定位（07）：主角在自己的象限里发光并带轨道，其余为远处的淡点。字段同 k.plane，另用 mark 放标识正本 */
-D.field = ({ w, h, x, y, hero, points, ink, bg }) => {
-  const X = (v) => v * w, Y = (v) => 36 + (1 - v) * (h - 72), cx = X(hero.x), cy = Y(hero.y), r = hero.r || 108; let s = '';
-  s += D.glow(cx, cy, r * 3.3, ink, .4) + [1.5, 2.05, 2.7].map((q, i) => { const [f, d] = tone(ink, [[0, 0], [.55, .06], [1, [.8, .6, .4][i]]], { x1: .2, y1: .9, x2: .8, y2: .1 }); return d + k.circle(cx, cy, r * q, `fill="${ink}" fill-opacity=".05" stroke="${f}" stroke-width="1.6"`); }).join('');
+D.field = ({ w, h, x, y, hero, points, ink: on, bg: under }) => {
+  const [ink, hot, bg] = k.ground(under, on), sol = hot === ink ? k.C.text : k.on(hot), X = (v) => v * w, Y = (v) => 36 + (1 - v) * (h - 72), cx = X(hero.x), cy = Y(hero.y), r = hero.r || 108; let s = '';
+  s += D.glow(cx, cy, r * 3.3, hot, .4) + [1.5, 2.05, 2.7].map((q, i) => { const [f, d] = tone(hot, [[0, 0], [.55, .06], [1, [.8, .6, .4][i]]], { x1: .2, y1: .9, x2: .8, y2: .1 }); return d + k.circle(cx, cy, r * q, `fill="${hot}" fill-opacity=".05" stroke="${f}" stroke-width="1.6"`); }).join('');
   const [hx, d1] = gr([[0, ink, .15], [.5, ink, .6], [1, ink, 1]], { user: true, x1: 0, y1: 0, x2: w, y2: 0 }), [vy, d2] = gr([[0, ink, 1], [1, ink, .15]], { user: true, x1: 0, y1: 36, x2: 0, y2: h - 36 });
   s += d1 + d2 + `<path d="M0 ${k.f(Y(.5))}H${w}" stroke="${hx}" stroke-width="2"/><path d="M${w / 2} 36V${h - 36}" stroke="${vy}" stroke-width="2"/>`;
   s += k.T(w / 2, 12, y[1], { size: 24, cls: 'w8', fill: ink }) + k.T(w / 2, h - 12, y[0], { size: 22, cls: 'w3', fill: ink }) + k.T(0, Y(.5) + 26, x[0], { size: 22, cls: 'w3', anchor: 'start', fill: ink }) + k.T(w, Y(.5) + 26, x[1], { size: 24, cls: 'w8', anchor: 'end', fill: ink });
-  const a = k.id('h'); s += k.circle(cx, cy, r, `id="${a}" fill="${ink}"`) + (hero.mark ? `<g transform="translate(${k.f(cx - r * .72)} ${k.f(cy - r * .16 - r * .72 * hero.mark.h / hero.mark.w)}) scale(${k.f(r * 1.44 / hero.mark.w * 1000) / 1000})" style="color:${k.C.text}">${hero.mark.svg}</g>` : k.T(cx, cy - 20, hero.t, { size: r * .5, cls: 'w9', fill: k.C.text, inside: a })) + k.T(cx, cy + r * .36, hero.d, { size: 22, cls: 'w5', fill: k.C.text, inside: a });
+  const a = k.id('h'); s += k.circle(cx, cy, r, `id="${a}" fill="${hot}"`) + (hero.mark ? `<g transform="translate(${k.f(cx - r * .72)} ${k.f(cy - r * .16 - r * .72 * hero.mark.h / hero.mark.w)}) scale(${k.f(r * 1.44 / hero.mark.w * 1000) / 1000})" style="color:${sol}">${hero.mark.svg}</g>` : k.T(cx, cy - 20, hero.t, { size: r * .5, cls: 'w9', fill: sol, inside: a })) + k.T(cx, cy + r * .36, hero.d, { size: 22, cls: 'w5', fill: sol, inside: a });
   points.forEach((p) => { const px = X(p.x), py = Y(p.y); s += D.bull(px, py, 11, ink, bg) + k.T(px + 26, py, p.t, { size: 33, cls: 'w3', anchor: 'start', fill: ink, icon: p.icon }) + k.T(px + 26, py + 38, p.d, { size: 19, lh: 28, cls: 'w4 mi', top: true, anchor: 'start', fill: ink }); });
   return k.draw(w, h, s);
 };

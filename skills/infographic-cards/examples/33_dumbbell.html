@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>哑铃图</title>
+<link rel="stylesheet" href="assets/base.css">
+<script src="assets/cardkit.js"></script>
+<script src="assets/charts.js"></script>
+</head>
+<body>
+<script>
+Card.render({
+  size: '16x9', style: 'system-slate', vars: '--title:84px',
+  kicker: '示例 · 搬家前后的通勤时间', meta: '33',
+  title: '四个人都快了，**小周省得最多**',
+  body: (k) => k.dumbbell({ w: k.w, h: k.h, names: ['搬家前', '搬家后'], unit: '分钟', delta: 'abs', deltaName: '每天单程少走', rows: [
+    { t: '小周', d: '地铁转公交', a: 75, b: 28, hot: true }, { t: '小林', d: '骑车', a: 40, b: 22 }, { t: '小陈', d: '开车', a: 52, b: 38 }, { t: '小吴', d: '步行', a: 25, b: 18 }] }),
+  note: '虚构场景。空心为搬家前，实心为搬家后。',
+  brand: '示例',
+});
+</script>
+</body>
+</html>

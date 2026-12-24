@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>流程图</title>
+<link rel="stylesheet" href="assets/base.css">
+<script src="assets/cardkit.js"></script>
+<script src="assets/mermaid.js"></script>
+</head>
+<body>
+<script>
+Card.render({
+  size: '3x4', style: 'system-slate', vars: '--title:74px',
+  kicker: '示例 / 图书馆还书', meta: '23',
+  title: '没破损的书，\n**当天就能再借**',
+  body: (k) => k.mermaid({ w: k.w, h: k.h, code: `
+flowchart TD
+  a([读者还书]) ==> b{有破损吗？}
+  subgraph 前台
+    b ==>|没有| c[消毒<br/>紫外灯十分钟]
+    c ==> d[重新上架<br/>当天可借]:::hot
+  end
+  subgraph 修补间
+    b -->|有| e[登记破损页]
+    e --> f{能修好？}
+    f -->|能| g[修补，压平一夜]
+    f -.->|不能| h[(报损清单)]
+  end
+  g --> c
+` }),
+  note: '虚构场景，只示范结构。', brand: '示例',
+});
+</script>
+</body>
+</html>
