@@ -23,7 +23,7 @@ python scripts/render_card.py flow.mmd -o out/ --bare --surface dark  # 贴在�
 python scripts/render_card.py flow.mmd -o out/ --title "先认身份，**再交任务**" --style swiss-mono --size 3x4
 ```
 
-3.2 需要眉标、脚注或与其他模块拼接时，应写成 HTML，引用 `assets/cardkit.js` 和 `assets/mermaid.js`：
+3.2 需要眉标、脚注或与其他模块拼接时，应写成 HTML，依次引用 `assets/tone.js`、`assets/cardkit.js` 和 `assets/mermaid.js`：
 
 ```js
 Card.render({
@@ -44,7 +44,7 @@ Card.render({
 | `hot` | 主角节点的 id 或名称，数组 |
 | `icons` | `{ 节点 id: 图标 }`，图标写法见 `blocks.md` 第 6 章 |
 | `dir` | 覆盖方向：`TB`、`BT`、`LR`、`RL` |
-| `max` | 图比画幅小时的最大放大倍数，默认 1.5 |
+| `max` | 图比画幅小时的最大放大倍数，默认 1.8 |
 
 3.4 `.mmd` 文件中可用注释写主角和图标，其他 Mermaid 工具会忽略这两行：
 
@@ -113,11 +113,13 @@ Card.render({
 
 7.4 连线应连到分组内的具体节点；只有整组共同参与时才宜连到分组 id，此时线止于分组边框。
 
-7.5 回到上游的连线宜不超过 2 条。交叉较多时，应调整节点在文本中出现的先后，因为同层节点的次序由此决定初值。
+7.5 图的占宽宜不低于主图区的 78%。内核先放大节点，再拉开间距；仍偏窄时，应调换方向或换用更窄的画幅。
+
+7.6 回到上游的连线宜不超过 2 条。交叉较多时，应调整节点在文本中出现的先后，因为同层节点的次序由此决定初值。
 
 ## 8 自检差异
 
-拓扑图执行 `visual-grammar.md` 第 8 章的全部检查，仅有以下三处不同：
+拓扑图执行 `visual-grammar.md` 第 8 章的全部检查，并要求连线不进入分组标题左右 16px、上下 8px。仅有以下三处不同：
 
 - a) 节点和分组是内容本身，不应计入「浅框不超过 4 个」；
 - b) 没有主角时应为提醒，不为错误；主角多于 3 个时也应提醒；

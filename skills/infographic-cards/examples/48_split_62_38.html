@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>主图加说明栏</title>
+<link rel="stylesheet" href="assets/base.css">
+<script src="assets/tone.js"></script>
+<script src="assets/cardkit.js"></script>
+<script src="assets/annotate.js"></script>
+<script src="assets/grid.js"></script>
+<script src="assets/charts.js"></script>
+</head>
+<body>
+<script>
+Card.render({
+  size: '16x9', style: 'system-slate', vars: '--title:80px',
+  css: '.wide .hd{grid-template-columns:1fr!important}',
+  kicker: '示例 · 新会员还来不来', meta: '48',
+  title: '办卡的人，**第四周就少了一半**',
+  // 7 栏放主图，5 栏放说明；两栏之间只有一条细线，不画框
+  body: (k) => k.layout.split({ dir: 'h', cols: [7, 5], gap: 72, divider: 'line', slots: [
+    { id: 'main', role: 'lead', render: (b, q) => q.line({ w: q.w, h: q.h, x: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10'], y: { title: '每 100 位新会员中还来锻炼的人数', min: 0, max: 100 },
+      series: [{ t: '还来的', hot: true, v: [100, 86, 71, 49, 45, 43, 41, 40, 40, 39] }], marks: [{ at: '4', t: '第四周', d: '只剩 49 人' }] }) },
+    { id: 'notes', role: 'support', title: '前四周发生了什么', render: (b, q) => q.notes({ items: [
+      { t: '第一周有人带', d: '教练陪练一次，动作都有人看着。' },
+      { t: '第二周起自己练', d: '没有计划，来了不知道先练哪样。' },
+      { t: '第四周断了', d: '连着两周没来的，后来几乎都不再来。' }] }) }] }),
+  note: '虚构场景。横轴为办卡后第几周，每周到店一次即算还来。', brand: '示例',
+});
+</script>
+</body>
+</html>

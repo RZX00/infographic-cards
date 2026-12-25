@@ -23,7 +23,10 @@ function color(v) {
 
 window.CARD_BARE = (env) => {
   const bd = document.querySelector('.bd'), card = document.querySelector('.card'), why = new Set(), errors = [], defs = new Map(), groups = [], extra = [], pre = env.uid || 'c';
-  const def = (body) => { if (!defs.has(body)) defs.set(body, `${pre}${defs.size + 1}`); return defs.get(body); };
+  /** 定义的 id 由内容决定，同样的图每次导出都相同 */
+  const def = (body) => { if (!defs.has(body)) { let a = 0x811c9dc5; for (let i = 0; i < body.length; i++) a = Math.imul(a ^ body.charCodeAt(i), 0x01000193); defs.set(body, pre + (a >>> 0).toString(16).padStart(8, '0')); } return defs.get(body); };
+  /** --keep-groups：每个图元记下它所在的语义分组，由外到内；默认不记，导出的图形是拍平的 */
+  const mark = (el, items) => { if (env.keep && el.dataset?.id) items.forEach((i) => (i.chain ||= []).unshift(el)); };
 
   /* ---------- 颜色、渐变和文字属性 ---------- */
   function gradient(id, root) {
@@ -65,7 +68,7 @@ window.CARD_BARE = (env) => {
     if (cut) ctx.items.push({ hole: outline(el, m), box: mapBox(m, b) });
     const p = paint(el, fadeOf(el), cut); if (!p) return;
     const geo = GEO[n].map((k) => [k, k === 'd' || k === 'points' ? el.getAttribute(k) : el[k].baseVal.value]).filter(([k, v]) => v || !/^r[xy]$/.test(k)).map(([k, v]) => ` ${k}="${typeof v === 'number' ? f(v, 1e3) : esc(v)}"`).join('');
-    ctx.items.push({ box: mapBox(m, b, / stroke="/.test(p) ? parseFloat(cs.strokeWidth) / 2 : 0), out: `<${n}${geo}${p}${mat(m)}/>` });
+    ctx.items.push({ box: mapBox(m, b, / stroke="/.test(p) ? parseFloat(cs.strokeWidth) / 2 : 0), out: `<${n}${geo}${p}${env.keep && el.dataset.v ? ` data-v="${esc(el.dataset.v)}"` : ''}${mat(m)}/>` });
   }
   function text(el, ctx) {
     const m = ctx.rel(el), cs = getComputedStyle(el), p = paint(el, fadeOf(el)), box = mapBox(m, el.getBBox()); if (!p || !el.textContent.trim()) return;
@@ -75,9 +78,9 @@ window.CARD_BARE = (env) => {
       return ctx.items.push({ box, text: 1, out: `<g aria-label="${esc(s)}"${font(cs)}${p}${mat(m)}>${out}</g>` });
     }
     const pos = (e) => ['x', 'y', 'dx', 'dy', 'rotate'].map((k) => [k, e.getAttribute(k)]).filter(([, v]) => v !== null).map(([k, v]) => ` ${k}="${esc(v)}"`).join('');
-    const inner = (e, a) => [...e.childNodes].map((c) => { if (c.nodeType === 3) return esc(c.data); if (c.localName !== 'tspan') { if (c.nodeType === 1) why.add(`<text> 内的 <${c.localName}>`); return ''; } const b = font(getComputedStyle(c)) + paint(c); return `<tspan${pos(c)}${b === a ? '' : b}>${inner(c, b)}</tspan>`; }).join('');
-    const own = font(cs) + paint(el), only = el.childNodes.length === 1 && el.firstChild.localName === 'tspan' && el.firstChild.childElementCount === 0 && font(getComputedStyle(el.firstChild)) + paint(el.firstChild) === own ? el.firstChild : null;
-    ctx.items.push({ box, text: 1, out: `<text${only ? pos(only) : pos(el)}${font(cs)}${cs.textAnchor !== 'start' ? ` text-anchor="${cs.textAnchor}"` : ''}${cs.dominantBaseline !== 'auto' ? ` dominant-baseline="${cs.dominantBaseline}"` : ''}${p}${mat(m)}>${only ? esc(only.textContent) : inner(el, own)}</text>` });
+    const inner = (e, a) => [...e.childNodes].map((c) => { if (c.nodeType === 3) return esc(c.data); if (c.localName !== 'tspan') { if (c.nodeType === 1) why.add(`<text> 内的 <${c.localName}>`); return ''; } const b = font(getComputedStyle(c)) + paint(c); return `<tspan${pos(c)}${lean(c)}${b === a ? '' : b}>${inner(c, b)}</tspan>`; }).join('');
+    const lean = (c) => { const a = getComputedStyle(c).textAnchor; return a === cs.textAnchor ? '' : ` text-anchor="${a}"`; }, own = font(cs) + paint(el), only = el.childNodes.length === 1 && el.firstChild.localName === 'tspan' && el.firstChild.childElementCount === 0 && font(getComputedStyle(el.firstChild)) + paint(el.firstChild) === own ? el.firstChild : null;
+    ctx.items.push({ box, text: 1, out: `<text${only ? pos(only) : pos(el)}${font(cs)}${(only ? getComputedStyle(only).textAnchor : cs.textAnchor) !== 'start' ? ` text-anchor="${cs.textAnchor}"` : ''}${cs.dominantBaseline !== 'auto' ? ` dominant-baseline="${cs.dominantBaseline}"` : ''}${p}${mat(m)}>${only ? esc(only.textContent) : inner(el, own)}</text>` });
   }
   /** 位图图标保留原文件，由渲染脚本写成 data URI；SVG 图标拆成矢量图形直接内联，读不懂时才转成 4 倍 PNG */
   function image(el, ctx) {
@@ -105,7 +108,7 @@ window.CARD_BARE = (env) => {
       if (odd) { if (ctx.icon) ctx.bad = true; else { why.add(`SVG 中的${odd}`); ctx.items.push({ box: mapBox(ctx.rel(el), el.getBBox?.() || { x: 0, y: 0, width: 0, height: 0 }), out: `<g${mat(ctx.rel(el.parentNode))}>${el.outerHTML}</g>` }); } continue; }
       if (GEO[n]) shape(el, ctx); else if (n === 'text') text(el, ctx); else if (n === 'image') image(el, ctx);
       else if (el.hasAttribute('data-icon')) { const sub = { ...ctx, items: [] }; walk(el, sub); if (sub.items.length) ctx.items.push({ box: union(sub.items.map((i) => i.box)), out: `<g>${sub.items.map((i) => i.out).join('')}</g>` }); } // 一个图标编成一组，便于整体移动
-      else walk(el, ctx);
+      else { const n = ctx.items.length; walk(el, ctx); mark(el, ctx.items.slice(n)); }
     }
   }
   function drawing(svg) {
@@ -128,14 +131,15 @@ window.CARD_BARE = (env) => {
       if (s.k === 'solid') return block(x, y, w, h, s.c[0], s.c[1] * fade); const flat = i % 2 === 0; page().push({ box: [x, y, x + w, y + h], out: `<path d="M${f(flat ? x : x + w / 2)} ${f(flat ? y + h / 2 : y)}${flat ? `H${f(x + w)}` : `V${f(y + h)}`}" fill="none" stroke="${s.c[0]}" stroke-width="${s.w}" stroke-dasharray="${s.w * 3} ${s.w * 2}"/>` }); });
   }
   /** 每一行文字写成一个 <text>；基线由字体度量推出，换行与页面一致 */
-  let run = null;
+  let run = null; const LEFT = '（「『【《“‘', RIGHT = '，。、；：！？）」』】》”’';
   function words(node, cs, fade) {
-    const key = font(cs) + color(cs.color).join() + fade, range = document.createRange(); let i = 0;
+    const key = font(cs) + color(cs.color).join() + fade, range = document.createRange(), halt = /halt/.test(cs.fontFeatureSettings); let i = 0;
     for (const ch of node.data) {
       range.setStart(node, i); range.setEnd(node, i += ch.length); const r = [...range.getClientRects()].find((q) => q.width > 0); if (!r) continue;
-      const s = ch.trim() ? ch : ' ';
-      if (run && run.key === key && Math.abs(run.top - r.top) < 2 && r.left - run.right > -1 && r.left - run.right < 1.5) { run.s += s; run.right = r.right; continue; }
-      flush(); if (s === ' ') continue; run = { key, cs, fade, s, top: r.top, left: r.left, right: r.right, bottom: r.bottom };
+      const s = ch.trim() ? ch : ' ', tight = halt && r.width < parseFloat(cs.fontSize) * .7, open = tight && LEFT.includes(ch) ? parseFloat(cs.fontSize) / 2 : 0;
+      if (open) flush(); // 收成半宽的标点：导出的文字按全宽排，所以在标点处断开，各段自己定位
+      if (run && run.key === key && Math.abs(run.top - r.top) < 2 && r.left - run.right > -1 && r.left - run.right < 1.5) { run.s += s; run.right = r.right; if (tight && RIGHT.includes(ch)) flush(); continue; }
+      flush(); if (s === ' ') continue; run = { key, cs, fade, s, top: r.top, left: r.left - open, right: r.right, bottom: r.bottom }; if (tight && RIGHT.includes(ch)) flush();
     }
   }
   function flush() {
@@ -146,7 +150,7 @@ window.CARD_BARE = (env) => {
   function html(el) {
     const cs = getComputedStyle(el), n = el.localName, name = `「${(el.textContent.trim() || n).replace(/\s+/g, ' ').slice(0, 10)}」`; if (['style', 'script', 'wbr', 'br'].includes(n) || cs.display === 'none' || cs.visibility === 'hidden') return;
     if (n === 'svg') { flush(); return drawing(el); }
-    const fade = fadeOf(el), r = el.getBoundingClientRect(), no = (w) => { why.add(`HTML 元素${name}的${w}`); extra.push([r.left, r.top, r.right, r.bottom]); }; // 转换不了的元素仍计入裁切范围
+    const past = groups.map((g) => g.items.length), fade = fadeOf(el), r = el.getBoundingClientRect(), no = (w) => { why.add(`HTML 元素${name}的${w}`); extra.push([r.left, r.top, r.right, r.bottom]); }; // 转换不了的元素仍计入裁切范围
     if (['img', 'canvas', 'video', 'iframe', 'input', 'object'].includes(n)) return no(` <${n}>`);
     if (cs.backgroundImage !== 'none') no('背景图或渐变'); if (cs.transform !== 'none' || cs.rotate !== 'none') no('变换'); if (cs.boxShadow !== 'none' || cs.textShadow !== 'none' || cs.filter !== 'none') no('投影或滤镜'); if (cs.writingMode !== 'horizontal-tb') no('竖排'); if (cs.textDecorationLine !== 'none') no('下划线'); if (cs.display === 'list-item' && cs.listStyleType !== 'none') no('列表符号');
     if (cs.display === 'inline') { if (color(cs.backgroundColor)[1]) no('行内底色'); } else if (el !== bd) { flush(); box(el, cs, r, fade); }
@@ -155,21 +159,24 @@ window.CARD_BARE = (env) => {
       if (p.content !== '""' || p.position !== 'absolute' || [x, y, pw, ph].some(Number.isNaN) || p.backgroundImage !== 'none') no(`${w} 伪元素`); else { flush(); const [c, a] = color(p.backgroundColor); block(r.left + parseFloat(cs.borderLeftWidth) + x, r.top + parseFloat(cs.borderTopWidth) + y, pw, ph, c, a * fade); }
     }
     for (const c of el.childNodes) { if (c.nodeType === 3) words(c, cs, fade); else if (c.nodeType === 1) html(c); } if (cs.display !== 'inline') flush();
+    groups.forEach((g, i) => mark(el, g.items.slice(past[i] || 0)));
   }
 
   /* ---------- 组装 ---------- */
   html(bd); flush(); const all = [...extra, ...groups.flatMap((g) => g.items.filter((i) => i.out).map((i) => [i.box[0] + g.dx, i.box[1] + g.dy, i.box[2] + g.dx, i.box[3] + g.dy]))];
   if (!all.length) { errors.push('主图区是空的，没有可导出的内容'); return { svg: null, why: [], errors, x: 0, y: 0, w: 1, h: 1 }; }
   const b = union(all), X = Math.floor(b[0]) - PAD, Y = Math.floor(b[1]) - PAD, W = Math.ceil(b[2]) + PAD - X, H = Math.ceil(b[3]) + PAD - Y;
+  const opened = new Map(), hooks = (e, g) => { const n = (opened.get(e) || 0) + 1, r = e.dataset.origin ? null : e.getBoundingClientRect(), q0 = r ? `${f(r.left + r.width / 2 - g.dx)} ${f(r.top + r.height / 2 - g.dy)}` : e.dataset.origin; opened.set(e, n); return ['id', 'step', 'role', 'tier', 'z', 'origin', 'v'].filter((q) => q === 'origin' || e.dataset[q] !== undefined).map((q) => `data-${q}="${esc(q === 'origin' ? q0 : e.dataset[q])}${q === 'id' && n > 1 ? `-p${n}` : ''}"`).join(' '); }; // 一个 HTML 分组可能跨几段图形，后面几段的名字加序号
   const content = (g) => {
-    const [l, t] = [f(X - g.dx), f(Y - g.dy)], frame = `M${l} ${t}h${W}v${H}h${-W}Z`; let out = '', open = '';
+    const [l, t] = [f(X - g.dx), f(Y - g.dy)], frame = `M${l} ${t}h${W}v${H}h${-W}Z`; let out = '', open = '', chain = [];
     const close = () => { out += '</g>'.repeat(open ? open.split(' ').length : 0); open = ''; };
+    const enter = (next) => { let n = 0; while (n < chain.length && chain[n] === next[n]) n++; if (n === chain.length && n === next.length) return; close(); out += '</g>'.repeat(chain.length - n) + next.slice(n).map((e) => `<g ${hooks(e, g)}>`).join(''); chain = next; };
     for (const i of g.items) {
-      if (!i.out) continue; const sets = []; (i.holes || []).forEach((c) => { const s = sets.find((q) => q.every((z) => !hits(z.box, c.box, -.5))); s ? s.push(c) : sets.push([c]); }); // 互不相交的洞合成一条路径；相交的分层嵌套，否则重叠处会翻回可见
+      if (!i.out) continue; enter(i.chain || []); const sets = []; (i.holes || []).forEach((c) => { const s = sets.find((q) => q.every((z) => !hits(z.box, c.box, -.5))); s ? s.push(c) : sets.push([c]); }); // 互不相交的洞合成一条路径；相交的分层嵌套，否则重叠处会翻回可见
       const key = sets.map((s) => def(`<clipPath id="@" clipPathUnits="userSpaceOnUse"><path clip-rule="evenodd" d="${frame}${s.map((c) => c.hole).join('')}"/></clipPath>`)).join(' ');
       if (key !== open) { close(); out += key && key.split(' ').map((k) => `<g clip-path="url(#${k})">`).join(''); open = key; } out += `${i.out}\n`;
     }
-    close(); return out;
+    close(); enter([]); return out;
   };
   const parts = groups.map(content), lib = [...defs].map(([body, id]) => body.replace('id="@"', `id="${id}"`)).join('\n');
   if (env.shot) { // 出不了 SVG 时：在页面里原地换成裁好的图形，再由浏览器截透明底
@@ -178,7 +185,7 @@ window.CARD_BARE = (env) => {
     [document.documentElement, document.body, card].forEach((e) => e.style.setProperty('background', 'none', 'important')); Object.assign(card.style, { position: 'absolute', left: `${-X}px`, top: `${-Y}px` }); document.documentElement.style.overflow = 'hidden'; return null;
   }
   const num = getComputedStyle(card).fontVariantNumeric, label = card.dataset.title || document.title;
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" xml:lang="${document.documentElement.lang || 'zh-CN'}" role="img" aria-label="${esc(label)}"${num !== 'normal' ? ` style="font-variant-numeric:${num}"` : ''}>\n<defs>\n${lib}\n</defs>\n${groups.map((g, i) => (parts[i] ? `<g transform="translate(${f(g.dx - X)} ${f(g.dy - Y)})">\n${parts[i]}</g>\n` : '')).join('')}</svg>\n`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" xml:lang="${document.documentElement.lang || 'zh-CN'}" role="img" aria-label="${esc(label)}" style="text-spacing-trim:space-all${num !== 'normal' ? `;font-variant-numeric:${num}` : ''}">\n<defs>\n${lib}\n</defs>\n${groups.map((g, i) => (parts[i] ? `<g transform="translate(${f(g.dx - X)} ${f(g.dy - Y)})">\n${parts[i]}</g>\n` : '')).join('')}</svg>\n`;
   return { svg: why.size ? null : svg.replaceAll('#FFFFFE', '#FFFFFF'), why: [...why], errors, x: X, y: Y, w: W, h: H };
 };
 })();

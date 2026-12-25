@@ -31,7 +31,9 @@ from urllib.parse import unquote, urlsplit
 ASSETS = Path(__file__).resolve().parent.parent / "assets"
 SIZES = {"3x4": (1080, 1440), "1x1": (1080, 1080), "16x9": (1920, 1080)}
 KIT_CSS = re.compile(r"<link\b[^>]*href=[\"'][^\"']*base\.css[\"'][^>]*>", re.I)
-KIT_JS = re.compile(r"<script\b[^>]*src=[\"'][^\"']*?(cardkit|blocks|depth|forms|extra|charts|mermaid|dagre\.min)\.js[\"'][^>]*>\s*</script>", re.I)
+KIT_JS = re.compile(r"<script\b[^>]*src=[\"'][^\"']*?(tone|cardkit|annotate|grid|blocks|depth|forms|extra|charts|mermaid|dagre\.min)\.js[\"'][^>]*>\s*</script>", re.I)
+LATIN = {"sans": ("CardLatinSans", "Inter-Latin.woff2", "100 900"), "serif": ("CardLatinSerif", "Newsreader-Latin.woff2", "200 800")}
+FACE = "@font-face{font-family:%s;src:url(data:font/woff2;base64,%s) format('woff2');font-weight:%s;size-adjust:104%%;ascent-override:116%%;descent-override:28.8%%;line-gap-override:0%%;unicode-range:U+20-7E,U+A0-B6,U+B8-17F}"
 TIMEOUT = 45
 MMD_SHELL = """<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>%s</title><link rel="stylesheet" href="assets/base.css">
 <script src="assets/cardkit.js"></script><script src="assets/mermaid.js"></script></head><body><script>
@@ -124,8 +126,8 @@ def wrap_mmd(code: str, name: str, args: argparse.Namespace) -> str:
 
 def card_size(source: str, args: argparse.Namespace) -> tuple[int, int] | None:
     """卡片的 CSS 像素尺寸；None 表示 auto，由页面按图的大小决定。"""
-    m = re.search(r"\bsize\s*:\s*[\"'](\d+x\d+|auto)[\"']|\"size\": \"(auto)\"", source)
-    name = args.size or (m and (m.group(1) or m.group(2))) or "3x4"
+    m = re.search(r"\bsize[\"']?\s*:\s*[\"'](\d+x\d+|auto)[\"']", source)
+    name = args.size or (m and m.group(1)) or "3x4"
     if name == "auto" and not (args.width and args.height):
         return None
     w, h = SIZES.get(name) or (SIZES["3x4"] if name == "auto" else tuple(map(int, name.split("x"))))
@@ -218,20 +220,31 @@ def render(src: Path, out: Path, browser: str, args: argparse.Namespace) -> dict
         env["font"] = args.font
     if args.bare:
         env["bare"] = True
+    if args.keep_groups:
+        env["keep"] = True
+    if args.light:
+        env["light"] = args.light
+    if args.paper:
+        env["paper"] = args.paper
+    env["scale"] = args.scale
     if args.surface:
         env["surface"] = args.surface
     env["uid"] = "c" + hashlib.md5(out.stem.encode()).hexdigest()[:5] + "-"  # 多个 SVG 内联进同一网页时 id 不相撞
     css = (ASSETS / "base.css").read_text(encoding="utf-8")
     uses_kit = bool(KIT_JS.search(source))
     page = KIT_CSS.sub(lambda _: f"<style>{css}</style>", source)
-    script = {n: (ASSETS / f"{n}.js").read_text(encoding="utf-8") for n in ("cardkit", "blocks", "depth", "forms", "extra", "charts", "mermaid", "dagre.min", "bare")}
-    script["cardkit"] += script["bare"]  # 导出代码跟随内核注入，无壳模式才会用到
+    script = {n: (ASSETS / f"{n}.js").read_text(encoding="utf-8") for n in ("tone", "cardkit", "annotate", "grid", "blocks", "depth", "forms", "extra", "charts", "mermaid", "dagre.min", "bare")}
+    script["cardkit"] = "\n".join(script[n] for n in ("tone", "cardkit", "annotate", "grid", "bare"))  # 色阶、标注、网格和导出代码随内核注入，HTML 中写不写都可以
+    script["tone"] = script["annotate"] = script["grid"] = ""
     script["mermaid"] = re.sub(r"\n//# sourceMappingURL=.*", "", script["dagre.min"]) + "\n" + script["mermaid"]
     script["dagre.min"] = ""  # 已随 mermaid.js 注入，HTML 中写不写都可以
     page = KIT_JS.sub(lambda m: f"<script>{script[m.group(1)]}</script>", page)
 
+    # 西文伴侣字体只用于完整卡片。无壳图按系统字体排版：SVG 里带不走字体，换台电脑就会错位
+    fonts = {} if args.bare or args.font else {k: base64.b64encode(p.read_bytes()).decode() for k, n in LATIN.items() if (p := ASSETS / "fonts" / n[1]).is_file()}
+
     def with_env(extra: dict) -> tuple[str, str]:
-        return page.replace("<script>", f"<script>window.CARD_ENV={json.dumps(env | extra)}</script><script>", 1), "text/html"
+        return page.replace("<script>", f"<script>window.CARD_ENV={json.dumps(env | extra)};window.CARD_FONTS={json.dumps(fonts)}</script><script>", 1), "text/html"
 
     if args.bare and not uses_kit:
         raise RenderError(f"{src.name}：无壳模式只支持引用 cardkit.js 的 HTML")
@@ -288,7 +301,8 @@ def render(src: Path, out: Path, browser: str, args: argparse.Namespace) -> dict
     dom = report.pop("dom", None)
     if args.bundle and dom:
         args.bundle.mkdir(parents=True, exist_ok=True)
-        (args.bundle / f"{src.stem}.html").write_text(embed(dom, src.parent), encoding="utf-8", newline="\n")
+        faces = "".join(FACE % (LATIN[k][0], data, LATIN[k][2]) for k, data in fonts.items() if LATIN[k][0] in dom)
+        (args.bundle / f"{src.stem}.html").write_text(embed(dom.replace("</head>", f"<style>{faces}</style></head>", 1), src.parent), encoding="utf-8", newline="\n")
     if bare and not svg:
         stale = "；目录中已有的同名 .svg 是旧文件" if out.with_suffix(".svg").exists() else ""
         report["warnings"].append(f"未输出 .svg，只有透明 PNG：{'；'.join(bare['why'])}{stale}")
@@ -329,10 +343,13 @@ def main() -> int:
     ap.add_argument("--title", help=".mmd 完整卡片的标题，可用 **强调** 和 \\n 换行；HTML 的标题写在文件内")
     ap.add_argument("--style", help="覆盖风格，名称见 references/visual-grammar.md 第 5 章")
     ap.add_argument("--accent", help="覆盖焦点色，#RRGGBB")
+    ap.add_argument("--light", choices=("shadow", "edge"), help="立体物的受光：shadow 只有双层影（默认），edge 另加直棱亮线")
+    ap.add_argument("--paper", choices=("cool", "neutral"), help="画布：cool 用风格原有的纸色（默认），neutral 换成同明度的中性灰白")
     ap.add_argument("--font", help="覆盖字体栈，用于检查换字体后的排版")
     ap.add_argument("--pdf", type=Path, help="把本次全部 PNG 按顺序合成一份 PDF")
     ap.add_argument("--bare", action="store_true", help="无壳模式：只取主图，每张输出 .svg 和同尺寸透明底 .png")
     ap.add_argument("--surface", choices=("light", "dark"), help="无壳图要贴在哪种底色上：light 浅底（默认），dark 深底")
+    ap.add_argument("--keep-groups", action="store_true", help="无壳图的 SVG 保留语义分组 <g data-id data-step data-role …>，供动效使用；默认拍平")
     ap.add_argument("--bundle", type=Path, help="另存无脚本、无外链的静态 HTML 到该目录")
     ap.add_argument("--browser", help="浏览器可执行文件路径")
     ap.add_argument("--jobs", type=int, default=3, help="并行数，默认 3")
@@ -341,6 +358,8 @@ def main() -> int:
         ap.error("--size 须为 3x4、1x1、16x9、auto 或像素如 2560x1440")
     if args.bare and args.bundle:
         ap.error("--bare 输出的 SVG 已经独立，不能与 --bundle 同用")
+    if args.keep_groups and not args.bare:
+        ap.error("--keep-groups 只用于 --bare")
     for stream in (sys.stdout, sys.stderr):
         stream.reconfigure(encoding="utf-8")
 

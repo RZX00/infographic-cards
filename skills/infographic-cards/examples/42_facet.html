@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>同尺小多图</title>
+<link rel="stylesheet" href="assets/base.css">
+<script src="assets/tone.js"></script>
+<script src="assets/cardkit.js"></script>
+<script src="assets/annotate.js"></script>
+<script src="assets/grid.js"></script>
+<script src="assets/charts.js"></script>
+</head>
+<body>
+<script>
+Card.render({
+  size: '16x9', style: 'arch-cobalt', vars: '--title:80px',
+  css: '.wide .hd{grid-template-columns:1fr!important}',
+  kicker: '示例 · 六家面包店的周客流', meta: '42',
+  title: '六家店里，**只有河边店一路往上**',
+  // 六格共用一把尺子；每格垫着其余各店的淡线，只看形状就知道谁不一样
+  body: (k) => k.facet({ w: k.w, h: k.h, type: 'line', shared: { x: { v: ['1 月', '2 月', '3 月', '4 月', '5 月', '6 月', '7 月', '8 月'] }, y: { title: '每周进店人数', min: 0 } },
+    panels: [
+      { t: '车站店', v: [820, 790, 830, 810, 800, 835, 815, 805] },
+      { t: '学校店', v: [640, 610, 690, 700, 680, 420, 260, 300] },
+      { t: '河边店', hot: true, v: [310, 340, 420, 510, 640, 760, 880, 960] },
+      { t: '医院店', v: [560, 570, 555, 565, 550, 560, 548, 555] },
+      { t: '商场店', v: [720, 760, 690, 670, 640, 650, 630, 610] },
+      { t: '老街店', v: [450, 430, 445, 440, 420, 415, 400, 395] }] }),
+  note: '虚构场景。六格的纵轴相同，都从 0 起算；浅灰线为其余五家店。',
+  brand: '示例',
+});
+</script>
+</body>
+</html>

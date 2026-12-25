@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>解剖爆炸图</title>
+<link rel="stylesheet" href="assets/base.css">
+<script src="assets/tone.js"></script>
+<script src="assets/cardkit.js"></script>
+<script src="assets/annotate.js"></script>
+<script src="assets/grid.js"></script>
+<script src="assets/depth.js"></script>
+</head>
+<body>
+<script>
+Card.render({
+  size: '3x4', style: 'arch-cobalt', vars: '--title:80px',
+  kicker: '示例 · 一张床垫拆开看', meta: '43',
+  title: '翻身不吵人，\n**靠中间那层弹簧**',
+  // 说明都写在两侧，用引线对齐到各层；薄板上只写子部件的短名
+  body: (k) => k.exploded({ w: k.w, h: k.h, layers: [
+    { n: '第 1 层', t: '面料', d: '透气，能拆下来洗', thickness: .7 },
+    { n: '第 2 层', t: '软棉层', d: '贴着身体，压力摊开', thickness: 1.2 },
+    { n: '第 3 层', t: '独立弹簧', d: '每个弹簧单独装袋，\n旁边的不跟着动', hot: true, thickness: 1.6, parts: [{ t: '肩' }, { t: '腰', span: 1.4 }, { t: '腿' }] },
+    { n: '第 4 层', t: '硬棉层', d: '托住弹簧，边上不塌', thickness: 1.2 },
+    { n: '第 5 层', t: '防滑底布', d: '不在床架上移位', thickness: .7 }] }),
+  note: '虚构场景。各层厚度为示意，不按真实比例。', brand: '示例',
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>瀑布桥</title>
+<link rel="stylesheet" href="assets/base.css">
+<script src="assets/tone.js"></script>
+<script src="assets/cardkit.js"></script>
+<script src="assets/annotate.js"></script>
+<script src="assets/grid.js"></script>
+<script src="assets/charts.js"></script>
+</head>
+<body>
+<script>
+Card.render({
+  size: '16x9', style: 'editorial-ivory', vars: '--title:80px',
+  css: '.wide .hd{grid-template-columns:1fr!important}',
+  kicker: '示例 · 一家游泳馆的会员账', meta: '45',
+  title: '办卡的来了四百人，**到期又走了三百一**',
+  // 起点加各项增减等于终点；终点可以不写 v，写了就与累加结果核对
+  body: (k) => k.waterfall({ w: k.w, h: k.h, y: { title: '会员人数', unit: ' 人' }, bridge: { from: 0, to: 5, label: '一个季度净增 30 人' },
+    steps: [
+      { t: '三月底', v: 1200, kind: 'total' },
+      { t: '新办卡', v: 260 },
+      { t: '老会员介绍', v: 140 },
+      { t: '到期没续', v: -310, hot: true },
+      { t: '转去分馆', v: -60 },
+      { t: '六月底', v: 1230, kind: 'total' }] }),
+  note: '虚构场景。会员按季末有效卡计数。', brand: '示例',
+});
+</script>
+</body>
+</html>

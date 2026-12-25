@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <title>光场定位与台阶</title>
 <link rel="stylesheet" href="assets/base.css">
+<script src="assets/tone.js"></script>
 <script src="assets/cardkit.js"></script>
 <script src="assets/blocks.js"></script>
 <script src="assets/depth.js"></script>
@@ -15,7 +16,7 @@ Card.render({
   kicker: '示例 · 街角小店', meta: '14',
   title: '不比便宜，\n**比谁更近**',
   css: '.air .ground{background:var(--accent)!important}',
-  back: (k) => { const c = k.mix(k.C.accent, '#000000', .45), [a, d] = k.grad([[0, c, .95], [.6, c, .25], [1, c, 0]], { x1: 0, y1: 1, x2: .9, y2: 0 }); return k.draw(k.w, k.h, d + k.rect(0, 0, 1080, 910, `fill="url(#${a})"`)); },
+  back: (k) => { const [f, d] = k.ramp([[0, 1.55], [.6, 1.16], [1, 1]], { x1: 0, y1: 1, x2: .9, y2: 0 }); return k.draw(k.w, k.h, d + k.rect(0, 0, 1080, 910, `fill="${f}"`)); },
   body: (k) => k.field({ w: k.w, h: 512, ink: '#FFFFFF', bg: k.C.accent, x: ['要开车去', '走路就到'], y: ['晚上关门', '全天营业'],
       hero: { x: .775, y: .775, r: 100, t: '小店', d: '楼下，随时开' }, points: [
       { x: .012, y: .9, t: '加油站', d: '开着，但不顺路' }, { x: .1, y: .68, t: '药店', d: '只卖药' }, { x: .56, y: .27, t: '菜市场', d: '近，中午就收摊' }, { x: .012, y: .27, t: '大超市', d: '便宜，来回一小时' } ] })

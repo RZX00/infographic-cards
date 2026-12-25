@@ -2,7 +2,16 @@
 
 [English](./README.md) | **简体中文**
 
-一个零 npm 依赖、断网可用的出版级可视化 Agent Skill：按**「概念结构 + 定量数据 + Mermaid 工程拓扑」三大陆**两级元分析路由，从内容语义推导图形结构，同时支持输出**独立发布卡片（2x/3x PNG、合订 PDF）**与**无壳透明插图（自包含可编辑 `.svg` + 同尺寸 RGBA 透明 `.png`，支持浅/深宿主切换）**，并内置几何碰撞、真实底色对比度与审美红线自动自检。
+一个零 npm 依赖、断网可用的出版级可视化 Agent Skill（**v3.0 Apex Craft**）：按**「概念结构 + 定量数据 + Mermaid 工程拓扑」三大陆**两级元分析路由，从内容语义推导图形结构（内置 **50 套自包含范例**），同时支持输出**独立发布卡片（2x/3x PNG、合订 PDF）**与**无壳透明插图（自包含可编辑 `.svg` + 同尺寸 RGBA 透明 `.png`，支持浅/深宿主切换）**，并内置几何碰撞、真实底色对比度、Taste-Lint v3 精度自检与 Stage-2 动效语义钩子。
+
+<p align="center">
+  <img src="./docs/assets/showcase-v3-wave1.jpg" alt="Infographic Cards v3.0 Wave-1 五大新图型（同尺小多图、解剖爆炸图、单位点阵、瀑布归因桥、机制前后双栏）与五套一级编辑构图配方" width="100%" />
+</p>
+
+<p align="center">
+  <img src="./docs/assets/showcase-sankey.jpg" alt="v3.0 纸色锚定 OKLCH 桑基流量图" width="48%" />
+  <img src="./docs/assets/showcase-line.jpg" alt="v3.0 期刊级对数折线图与推算区间" width="48%" />
+</p>
 
 <p align="center">
   <img src="./docs/assets/showcase-charts-grid.jpg" alt="图形语法微内核实测生成的 11 张出版级数据图：桑基流量、对数折线与推算带、坡度图、正负发散柱、哑铃图、四象限气泡、矩形树图、马赛克图、留存热力队列、雷达图与箱线点阵分布" width="100%" />
@@ -11,6 +20,17 @@
 <p align="center">
   <img src="./docs/assets/showcase.jpg" alt="基于 First Round Review《Levels of Product-Market Fit》实测生成的 4 张不同拓扑与色系概念信息图" width="100%" />
 </p>
+
+---
+
+## v3.0（Apex Craft）核心升级
+
+- **纸色锚定 10 级 OKLCH 色彩引擎（`assets/tone.js`）**：淘汰 sRGB 线性叠色与混黑阴影，按风格纸色锚定亮端不透明色阶，彻底消除蓝色漂紫与暗面发死。
+- **单一光源表面与统一灭点相机**：固定 315° 单一光源三面阶、零滤镜纯渐变双层接触影，以及 `k.camera()` 同图统一灭点。
+- **CLREQ 中英混排微排版 + 随包 OFL 西文伴侣字**：显式 `dx`/`halt` 全角标点收缩（量宽、SVG 与 `--bare` 导出 1:1 一致）、模数字阶，内置 SIL OFL 1.1 拉丁/等宽数字可变子集（`Inter` 与 `Newsreader`，`--bare` 无壳模式自动跳过确保跨端零偏移）。
+- **12 栏瑞士栅格、5 套一级编辑配方与通用标注层（`assets/grid.js`、`assets/annotate.js`）**：打破单槽三明治壳，提供「顶 KPI 带+主图、62/38 双栏、50/50 前后对照、同尺小多图分面、左侧标题栏/右侧编号旁注」5 套一级配方与 `k.annotate.{callout, delta, band, beats}` 通用编辑标注。
+- **Wave-1 五大高杠杆新图型（全库扩至 50 范例）**：一等组件支持 `k.facet`（同尺小多图）、`k.exploded`（解剖与爆炸图）、`k.units`（单位点阵/华夫图）、`k.waterfall`（瀑布归因桥）与 `k.splitCompare`（机制级前后双栏对照）。
+- **Stage-2 动效零回归预埋**：全三大陆模块统一输出 `data-id` / `data-step` / `data-role` / `data-tier` / `data-z` / `data-origin` / `data-v` 语义分组、内容哈希渐变 ID 与未合并轴网路径，无缝直通 60fps 动态视频引擎。
 
 ---
 
@@ -53,6 +73,10 @@
 | **无壳插图（`--bare`）** | 嵌入官网、Markdown、飞书文档、PPT / Keynote | 紧贴边界裁切的**零脚本、零外链、零 `<foreignObject>`、零未解析 CSS 变量自包含 `.svg`** + 同尺寸 **RGBA 透明底 `.png`**，支持 `--surface light` / `dark` 浅深宿主一键切换 |
 
 即使是多层单色景深图，在 `--bare` 模式下也会自动将垫底转为真实矢量 `clipPath` 裁切，在棋盘格、暖米色文档和深海暗黑背景上均真正透明融合、零底色补丁：
+
+<p align="center">
+  <img src="./docs/assets/showcase-v3-bare-svg.jpg" alt="v3.0 无壳纯净 SVG 在浅底与深底宿主上的透明融合效果及动效语义钩子校验" width="100%" />
+</p>
 
 <p align="center">
   <img src="./docs/assets/showcase-bare-svg.jpg" alt="独立纯净 SVG 直接以图片嵌入棋盘格、暖米色文档与深海暗黑宿主的透明融合效果" width="100%" />
@@ -110,6 +134,6 @@ python skills/infographic-cards/scripts/render_card.py flow.mmd -o out/ --title 
 
 ## 开源协议
 
-[MIT](./LICENSE) — 内置 MIT 协议的 `@dagrejs/dagre@3.1.5`（完整声明见 [THIRD_PARTY_LICENSES.md](./THIRD_PARTY_LICENSES.md)）。
+[MIT](./LICENSE) — 内置 MIT 协议的 `@dagrejs/dagre@3.1.5` 与 SIL OFL 1.1 协议的拉丁可变字体子集（`Inter` v4.001、`Newsreader` v1.003；完整声明见 [THIRD_PARTY_LICENSES.md](./THIRD_PARTY_LICENSES.md)）。
 
 *(PMF 概念展示图文字内容版权归 First Round Review《[Levels of Product-Market Fit](https://www.firstround.com/levels)》所有；数据图展示均采用已注明口径的示例数据。)*

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>指标带加主图</title>
+<link rel="stylesheet" href="assets/base.css">
+<script src="assets/tone.js"></script>
+<script src="assets/cardkit.js"></script>
+<script src="assets/annotate.js"></script>
+<script src="assets/grid.js"></script>
+<script src="assets/charts.js"></script>
+</head>
+<body>
+<script>
+Card.render({
+  size: '3x4', style: 'swiss-mono', vars: '--title:80px',
+  kicker: '示例 · 社区图书馆的逾期', meta: '47',
+  title: '书还得晚，\n**一半是忘了日子**',
+  // 上面一条指标带交代背景，下面一张主图承担判断；指标带整体用中性色，不抢主角
+  body: (k) => k.layout.stack({ tracks: ['132px', '1fr'], gap: 64, divider: true, slots: [
+    { id: 'band', role: 'support', render: (b, q) => q.kpis({ items: [{ t: '每月借出', v: '1,240 本' }, { t: '晚还的', v: '186 本' }, { t: '平均晚了', v: '6 天' }] }) },
+    { id: 'main', role: 'lead', render: (b, q) => q.bar({ w: q.w, h: q.h, dir: 'h', unit: ' 本', rows: [
+      { t: '忘了日子', v: 94, hot: true }, { t: '还没看完', v: 41 }, { t: '人在外地', v: 27 }, { t: '家人借走', v: 15 }, { t: '书弄丢了', v: 9 }] }) }] }),
+  note: '虚构场景。晚还的 186 本逐本问过原因，每本只记一条。', brand: '示例',
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>双栏机制对照</title>
+<link rel="stylesheet" href="assets/base.css">
+<script src="assets/tone.js"></script>
+<script src="assets/cardkit.js"></script>
+<script src="assets/annotate.js"></script>
+<script src="assets/grid.js"></script>
+</head>
+<body>
+<script>
+Card.render({
+  size: '16x9', style: 'editorial-ivory', vars: '--title:80px',
+  css: '.wide .hd{grid-template-columns:1fr!important}',
+  kicker: '示例 · 一家面馆改了点单', meta: '46',
+  title: '省掉的不是人，**是排队等号那几步**',
+  // 两侧画的是两套内部结构，步骤数可以不同；疏密本身就在说明变化
+  body: (k) => k.splitCompare({ w: k.w, h: k.h,
+    before: { tag: '以前：客人跟着流程走', verdict: '从进门到吃上，要等五回', flow: 'down', items: [
+      { n: 1, t: '排队点单' },
+      { n: 2, t: '前台抄单', d: '字迹认不清，常要再问' },
+      { n: 3, t: '喊给后厨', state: 'bottleneck', d: '高峰时漏单都出在这一步' },
+      { n: 4, t: '拿号等位' },
+      { n: 5, t: '听号取餐' }] },
+    after: { tag: '现在：流程跟着桌号走', verdict: '坐下以后，只等一回', flow: 'down', items: [
+      { n: 1, t: '先坐下，扫桌上的码' },
+      { n: 2, t: '一桌一张单', state: 'hero', d: '点单、加菜、结账都记在同一张单上，后厨按桌出菜' },
+      { n: 3, t: '送到桌上' }] },
+    bridge: { label: '按桌走', metric: '五步变三步' } }),
+  note: '虚构场景，步骤为示意。', brand: '示例',
+});
+</script>
+</body>
+</html>

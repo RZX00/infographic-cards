@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>右侧编号说明</title>
+<link rel="stylesheet" href="assets/base.css">
+<script src="assets/tone.js"></script>
+<script src="assets/cardkit.js"></script>
+<script src="assets/annotate.js"></script>
+<script src="assets/grid.js"></script>
+<script src="assets/charts.js"></script>
+</head>
+<body>
+<script>
+Card.render({
+  size: '16x9', style: 'arch-cobalt', shellMode: 'margin-notes', vars: '--title:80px',
+  css: '.wide .hd{grid-template-columns:1fr!important}',
+  kicker: '示例 · 一天烤出的一百袋面包', meta: '50',
+  title: '每烤一百袋，**有十八袋没卖出去**',
+  // 图上的编号和右栏的编号一一对应；右栏由外壳排版，主图只画图
+  notes: [
+    { t: '门市卖掉的', d: '多半在早上七点到九点。' },
+    { t: '提前订走的', d: '前一晚下单，数量当天不变。' },
+    { t: '没卖出去的', d: '几乎都是下午三点以后才出炉的。' }],
+  body: (k) => k.units({ w: k.w, h: k.h, mode: 'single', markers: true, fillOrder: 'row', total: 100, unitLabel: '每格 = 1 袋', unit: ' 袋', groups: [
+    { t: '门市', v: 61 }, { t: '预订', v: 21 }, { t: '剩下', v: 18, hot: true }] }),
+  note: '虚构场景，取一个月的日均值。', brand: '示例',
+});
+</script>
+</body>
+</html>

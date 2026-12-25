@@ -1,6 +1,6 @@
 ---
 name: infographic-cards
-description: 从内容的语义推导图形结构，把架构、战略、流程、对比、数据、诊断和工程逻辑做成出版水准的中文信息图：输出高清 PNG、合订 PDF，或透明底的 SVG 和 PNG 插图。两级路由：先判定信息性质，再选图型。概念结构含分层、漏斗、飞轮、矩阵、韦恩图、鱼骨图、轴测分层等；定量数据含折线图、坡度图、发散柱、哑铃图、气泡图、矩形树图、马赛克图、桑基图、热力图、雷达图和箱线图，图形与数值成比例，标签自动避让；工程拓扑直接读取 Mermaid 文本（.mmd），重新排版为流程图、泳道、时序图、状态机、ER 图、类图、思维导图和甘特图，断网可用。自检内置审美红线：每图一个主角，不堆方框，不用跨色相渐变和投影，文字不重叠，线条不穿字。适用于用户说「做成信息图」「一图看懂」「图解」「逻辑图」「知识卡片」「小红书图文」「产品架构图」「系统分层图」「安全架构图」「架构全景图」「战略图」「护城河」「定位图」「路线图」「漏斗」「金字塔」「飞轮」「趋势曲线」「对比图」「评测柱状图」「折线图」「面积图」「坡度图」「排名图」「堆叠柱」「发散柱」「哑铃图」「散点图」「气泡图」「矩形树图」「马赛克图」「桑基图」「热力图」「留存队列」「雷达图」「箱线图」「Flourish」「状态灯」「矩阵」「四象限」「韦恩图」「鱼骨图」「根因分析」「轴测分层」「Mermaid」「流程图」「泳道图」「时序图」「状态机」「ER 图」「类图」「思维导图」「甘特图」「透明底」「SVG 插图」「纯净 SVG」「透明 PNG」「缺层次」「有纵深」「这张图太丑了，重做」，或要求把一段文字、一组数字、一段 Mermaid 变成可发布的图。Derives the diagram from meaning, then renders publication-grade concept infographics, data charts (line, slope, bar, dumbbell, scatter, treemap, marimekko, sankey, heatmap, radar, box) and Mermaid diagrams to PNG, PDF or self-contained SVG, offline. 不适用于可交互的数据看板、地图、照片或插画生成。
+description: 从内容的语义推导图形结构，把架构、战略、流程、对比、数据、诊断和工程逻辑做成出版水准的中文信息图：输出高清 PNG、合订 PDF，或透明底的 SVG 和 PNG 插图。两级路由：先判定信息性质，再选图型。概念结构含分层、漏斗、飞轮、矩阵、韦恩图、鱼骨图、轴测分层、爆炸图、前后机制对照等；定量数据含折线图、坡度图、发散柱、哑铃图、气泡图、矩形树图、马赛克图、桑基图、热力图、雷达图、箱线图、瀑布图、华夫图和同尺小多图，图形与数值成比例，标签自动避让；工程拓扑直接读取 Mermaid 文本（.mmd），重新排版为流程图、泳道、时序图、状态机、ER 图、类图、思维导图和甘特图，断网可用。自检内置审美红线：每图一个主角，不堆方框，不用跨色相渐变和投影，文字不重叠，线条不穿字。适用于用户说「做成信息图」「一图看懂」「图解」「逻辑图」「知识卡片」「小红书图文」「产品架构图」「系统分层图」「安全架构图」「架构全景图」「战略图」「护城河」「定位图」「路线图」「漏斗」「金字塔」「飞轮」「趋势曲线」「对比图」「评测柱状图」「折线图」「面积图」「坡度图」「排名图」「堆叠柱」「发散柱」「哑铃图」「散点图」「气泡图」「矩形树图」「马赛克图」「桑基图」「热力图」「留存队列」「雷达图」「箱线图」「瀑布图」「华夫图」「小多图」「爆炸图」「Flourish」「状态灯」「矩阵」「四象限」「韦恩图」「鱼骨图」「根因分析」「轴测分层」「Mermaid」「流程图」「泳道图」「时序图」「状态机」「ER 图」「类图」「思维导图」「甘特图」「透明底」「SVG 插图」「纯净 SVG」「透明 PNG」「缺层次」「有纵深」「这张图太丑了，重做」，或要求把一段文字、一组数字、一段 Mermaid 变成可发布的图。Derives the diagram from meaning, then renders concept infographics, data charts and Mermaid diagrams to PNG, PDF or self-contained SVG, offline. 不适用于可交互的数据看板、地图、照片或插画生成。
 ---
 
 # 信息图
@@ -19,7 +19,7 @@ description: 从内容的语义推导图形结构，把架构、战略、流程�
 - **拓扑**：内容关系的空间形式，共八种，见 `references/meta-logic.md` 第 5 章。
 - **风格**：同时决定画布、字体、线型和页眉骨架的一组变量，共五套，见 `references/visual-grammar.md` 第 5 章。
 - **主角**：整张图中视觉重量远大于其他元素的唯一元素。
-- **单色景深**：在同一色相内，用浓淡、遮挡、透视和字重表示前后关系，见 `references/visual-grammar.md` 第 4 章。
+- **单色景深**：在同一色相内，用浓淡、遮挡、透视、受光和字重表示前后关系，见 `references/visual-grammar.md` 第 4 章。
 - **完整卡片模式**：输出带画布、页眉和页脚的整张 PNG，可单独发布。默认使用此模式。
 - **无壳模式**：只输出主图，去掉画布、页眉、页脚和 `back` 背景，得到透明底的 `.svg` 和同尺寸 `.png`。
 - **宿主**：无壳图要放进去的文档、网页或幻灯片。
@@ -48,7 +48,7 @@ description: 从内容的语义推导图形结构，把架构、战略、流程�
 | **C 工程与任意拓扑** | 节点和连线由事实给定，合并或删去一个就不准确；或用户给出 Mermaid 文本 | `references/mermaid.md` |
 | **A 概念结构** | 元素和关系由作者提炼，换一个判断，图形随之改变 | `references/meta-logic.md` 和 `references/blocks.md` |
 
-1.3 大陆 B 应使用 `assets/charts.js` 的十类图型；只有一两个数值时用 `k.stats`，评测分项的小多图用 `k.bars`，没有分流的转化用 `k.funnel`，见 `references/blocks.md`。不应以示意曲线 `k.curve` 代替真实数据。地图、动态图和可交互图表不支持，应告知用户。
+1.3 大陆 B 应使用 `assets/charts.js` 的十四类图型；只有一两个数值时用 `k.stats`，评测分项的小多图用 `k.bars`，没有分流的转化用 `k.funnel`，见 `references/blocks.md`。不应以示意曲线 `k.curve` 代替真实数据。地图和可交互图表不支持，应告知用户；视频和动图见 4.6 d)。
 
 1.4 不应从模板或颜色开始。用户点名某种图形，而内容关系与该图形不符时，应说明原因并给出相符的图型，由用户决定。
 
@@ -65,14 +65,18 @@ description: 从内容的语义推导图形结构，把架构、战略、流程�
 | 关系原子 | 问句 | 大陆 A | 大陆 B | 大陆 C |
 |---|---|---|---|---|
 | 支撑、隔离 | 谁压着谁，谁碰不到谁 | `strata`、`stage`、`iso`、`pyramid` | — | `flowchart` 加 `subgraph` |
+| 内部构造 | 拆开以后有哪几层，哪一层起作用 | `exploded` | — | — |
 | 包含 | 谁在谁里面，能触及多远 | `descent`、`recede` | — | 嵌套 `subgraph` |
 | 共有 | 哪些条件同时成立 | `venn` | — | — |
 | 先后、流失 | 从哪到哪，少了多少 | `hourglass`、`detour`、`decay` | `funnel`；有分流时 `sankey` | `flowchart` |
+| 机制更替 | 换了做法，内部哪几步变了 | `splitCompare`；只比路径长短时 `detour` | — | — |
 | 循环 | 末环怎样推动首环 | `flywheel`、`loop`、`archloop` | — | `flowchart` 回边 |
 | 取舍 | 两个条件怎样分出做法 | `matrix`、`plane`、`field` | `scatter` 加四象限 | — |
 | 时间 | 多久，先做哪件 | `ruler`、`river`、`tiers`、`curve` | `line`；只比两端或名次时 `slope` | `gantt` |
 | 量级 | 差多少 | — | `bar`、`dumbbell`、`bars`、`stats` | — |
-| 构成 | 由哪些部分组成，各占多少 | — | `treemap`、`marimekko`、堆叠的 `bar`、`share` | — |
+| 增减 | 起点到终点，每一项加了或减了多少 | — | `waterfall` | — |
+| 构成 | 由哪些部分组成，各占多少 | — | `treemap`、`marimekko`、堆叠的 `bar`、`share`；要数得出来时 `units` | — |
+| 例外 | 同一规律在几个群体里是否都成立 | — | `facet` | — |
 | 分布、相关 | 是否集中；两个量是否同时变化 | — | `box`、`scatter`、`heatmap` | — |
 | 均衡 | 各项指标是否都过关 | — | `radar` | — |
 | 归因 | 结果由哪几类原因造成 | `fishbone` | — | `mindmap` |
@@ -98,7 +102,9 @@ description: 从内容的语义推导图形结构，把架构、战略、流程�
 
 3.2 内容有内外、上下、远近或衰减关系时，宜使用景深模块（范例 10–14）；平级比较和读数宜使用平涂模块（范例 01–09）；架构全景、金字塔、飞轮和趋势曲线见范例 15–18，使用条件见 `references/blocks.md` 第 5 章。
 
-3.3 成套出图时，应先列出每张图的判断、拓扑、风格和画幅，确认相邻两张的拓扑不同，再逐张制作。
+3.3 一个判断需要主图加指标、说明或前后两栏时，应使用 `references/blocks.md` 第 9 章的构图配方，不应自行拼放方框。一张图的面板不应超过 3 个。
+
+3.4 成套出图时，应先列出每张图的判断、拓扑、风格和画幅，确认相邻两张的拓扑不同，再逐张制作。
 
 ### 4 制作和渲染
 
@@ -110,14 +116,18 @@ description: 从内容的语义推导图形结构，把架构、战略、流程�
 python scripts/render_card.py card.html -o out/                      # 单张，默认 2 倍
 python scripts/render_card.py cards/ -o out/ --scale 3 --pdf set.pdf # 整个目录，并合成 PDF
 python scripts/render_card.py card.html -o out/ --style editorial-ivory --accent "#9A5B0B"
+python scripts/render_card.py card.html -o out/ --light edge --paper neutral # 默认为接触影加冷白纸面，可改为直棱亮线或中性纸面
 python scripts/render_card.py card.html -o out/ --bundle static/     # 另存无脚本的静态 HTML
 python scripts/render_card.py card.html -o out/ --bare               # 无壳，贴在浅底上，输出 card.svg 和 card.png
 python scripts/render_card.py card.html -o out/ --bare --surface dark # 无壳，贴在深底上
+python scripts/render_card.py card.html -o out/ --bare --keep-groups # 无壳，SVG 保留语义分组，供动效使用
 python scripts/render_card.py flow.mmd -o out/ --bare                # Mermaid 直出，自然尺寸的透明 SVG 和 PNG
 python scripts/render_card.py flow.mmd -o out/ --title "先认身份，**再交任务**" --style swiss-mono --size 3x4
 ```
 
 4.3 内容涉及具体产品、公司或角色时，宜给条目加 `icon`，写法见 `references/blocks.md` 第 6 章。标识文件应由用户提供或取自其所有者公布的来源，来源不明时应先询问。
+
+4.3.1 判断需要指明图上某一处时，宜使用标注层，见 `references/blocks.md` 第 8 章。
 
 4.4 应按退出码决定下一步：0 为通过；1 为参数、环境或渲染失败，应按报错处理；2 为自检有错误，应修改文案、数据或布局。不应为通过自检而缩小字号、加一块无意义的色块或删除自检项。
 
@@ -133,6 +143,7 @@ python scripts/render_card.py flow.mmd -o out/ --title "先认身份，**再交�
 - a) 宿主为深底时应加 `--surface dark`。浅底文件不应贴在深底上，反之亦然；宿主会切换深浅色时，应各出一份，并用 `-o` 指定不同目录，因为两份文件同名。
 - b) 标题和口径不在图内，应写进宿主正文或图注。
 - c) 输出没有 `.svg` 时，应按提醒中的原因处理，或只交付 `.png`。可转换的内容见 `references/blocks.md` 第 7 章，配色和自检的差异见 `references/visual-grammar.md` 第 10 章。
+- d) 要做成视频或动图时，应把完整的 HTML 交给 `infographic-motion` 技能，分组的约定见 `references/blocks.md` 第 10 章。
 
 ### 5 验收
 
@@ -167,12 +178,13 @@ python scripts/render_card.py flow.mmd -o out/ --title "先认身份，**再交�
 | 文件 | 何时读取 |
 |---|---|
 | `references/meta-logic.md` | 动手之前：大陆 A 读全文，大陆 B 读第 7 章，大陆 C 不必读 |
-| `references/blocks.md` | 大陆 A，选定图型之后，查组件字段和上限 |
+| `references/blocks.md` | 大陆 A，选定图型之后，查组件字段和上限；使用构图配方时读第 9 章 |
 | `references/charts.md` | 大陆 B，动手之前；自行拼装坐标轴图表时 |
 | `references/mermaid.md` | 大陆 C，动手之前 |
 | `references/visual-grammar.md` | 选风格、调色、自行绘制或处理自检报错时 |
 | `references/calibration.md` | 用户给出参照图，或按编号评审时 |
-| `examples/` | 四十一张范例，覆盖全部模块：01–09 平涂，其中 04、05、08、09 为黄金基准；10–14 单色景深；15–18 通用图型，15 示范图标；19–22 矩阵、韦恩图、鱼骨图、轴测分层；23–29 Mermaid 各图类；30–40 十类数据图，41 以原语拼装 |
+| `examples/` | 五十张范例，覆盖全部模块：01–09 平涂，其中 04、05、08、09 为黄金基准；10–14 单色景深；15–18 通用图型，15 示范图标；19–22 矩阵、韦恩图、鱼骨图、轴测分层；23–29 Mermaid 各图类；30–40 数据图，30 示范标注层，41 以原语拼装；42–46 同尺小多图、爆炸图、单位点阵、瀑布桥、双栏对照；47–50 构图配方 |
+| `assets/fonts/` | 不必读取；完整卡片中西文和数字所用的字体，由脚本自动内嵌 |
 | `THIRD_PARTY_LICENSES.md` | 再分发本技能时 |
 
 <examples>

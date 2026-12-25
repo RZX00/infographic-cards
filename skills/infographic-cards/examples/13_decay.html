@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <title>衰减与直达</title>
 <link rel="stylesheet" href="assets/base.css">
+<script src="assets/tone.js"></script>
 <script src="assets/cardkit.js"></script>
 <script src="assets/blocks.js"></script>
 <script src="assets/depth.js"></script>
@@ -15,7 +16,7 @@ Card.render({
   kicker: '示例 · 点单', meta: '13',
   title: '每传一次话，\n**就少一点细节**',
   css: '.wide .hd{grid-template-columns:1fr!important;border:0!important}.kick{border:0!important}.kick .meta,.by{color:#fff!important}.ft{border:0!important}.src{max-width:800px}.bd{margin:44px 0 16px!important}.title em{color:var(--accent)!important}.r2t{position:absolute;left:960px;top:-236px;font:200 80px/1.2 var(--serif);color:var(--bg)}.r2t b{font-weight:900}',
-  back: (k) => { const [a, d] = k.grad([[0, '#000000', 0], [1, '#000000', .2]]); return k.draw(k.w, k.h, d + k.rect(960, 0, 960, 1080, `fill="url(#${a})"`) + k.halo(300, 430, 520, k.C.accent, .08)); },
+  back: (k) => { const [f, d] = k.ramp([[0, 1], [1, 1.3]]); return k.draw(k.w, k.h, d + k.rect(960, 0, 960, 1080, `fill="${f}"`) + k.halo(300, 430, 520, k.C.accent, .08)); },
   body: (k) => { const g = { w: 816, h: k.h - 6, ends: [{ t: '顾客', d: '说要求' }, { t: '厨师', d: '照着做' }] };
     return `<div class="r2t">写在同一张<br><b>点单上</b></div><div style="position:absolute;left:0;top:0">${k.decay({ ...g, mode: 'arch', bg: k.C.bg, segs: ['告诉店员', '喊给后厨', '再转一次'], big: ['少糖、去冰', '只剩少糖'], small: '做错了再问一遍' })}</div>
       <div style="position:absolute;left:960px;top:0">${k.decay({ ...g, mode: 'direct', bg: k.C.accent, bar: '同一张点单', big: ['有疑问时才叫店员'], small: '原话留在单上' })}</div>`; },

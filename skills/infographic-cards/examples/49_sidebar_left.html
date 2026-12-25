@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>左侧标题栏</title>
+<link rel="stylesheet" href="assets/base.css">
+<script src="assets/tone.js"></script>
+<script src="assets/cardkit.js"></script>
+<script src="assets/annotate.js"></script>
+<script src="assets/grid.js"></script>
+<script src="assets/charts.js"></script>
+</head>
+<body>
+<script>
+Card.render({
+  size: '16x9', style: 'swiss-mono', shellMode: 'sidebar-left', vars: '--title:72px',
+  kicker: '示例 · 早餐摊的四个季节', meta: '49',
+  title: '凉面，\n**只有夏天\n卖得动**',
+  lede: '豆浆和包子四季差不多。凉面离开夏天，几乎没人点。',
+  aside: '**8 倍**\n夏天卖出的凉面是冬天的倍数',
+  // 标题、导语和补充数字都放进左栏，主图占满右侧
+  body: (k) => k.facet({ w: k.w, h: k.h, type: 'bar', cols: 2, shared: { y: { title: '每天卖出多少份', min: 0 } }, panels: [
+    { t: '春天', v: [{ t: '豆浆', v: 120 }, { t: '包子', v: 96 }, { t: '凉面', v: 24 }] },
+    { t: '夏天', hot: true, v: [{ t: '豆浆', v: 108 }, { t: '包子', v: 82 }, { t: '凉面', v: 128, hot: true }] },
+    { t: '秋天', v: [{ t: '豆浆', v: 124 }, { t: '包子', v: 101 }, { t: '凉面', v: 31 }] },
+    { t: '冬天', v: [{ t: '豆浆', v: 131 }, { t: '包子', v: 110 }, { t: '凉面', v: 16 }] }] }),
+  note: '虚构场景。四格的纵轴相同，都从 0 起算。', brand: '示例',
+});
+</script>
+</body>
+</html>

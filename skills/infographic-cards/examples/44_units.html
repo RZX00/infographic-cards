@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>单位点阵</title>
+<link rel="stylesheet" href="assets/base.css">
+<script src="assets/tone.js"></script>
+<script src="assets/cardkit.js"></script>
+<script src="assets/annotate.js"></script>
+<script src="assets/grid.js"></script>
+<script src="assets/charts.js"></script>
+</head>
+<body>
+<script>
+Card.render({
+  size: '3x4', style: 'growth-vermilion', vars: '--title:80px',
+  kicker: '示例 · 寄出去的明信片', meta: '44',
+  title: '寄到海外的，\n**四成多没人收到**',
+  // 涂色的格子就是标题说的「没人收到」：主角与判断一致，差别靠数得出来的格子说明
+  body: (k) => k.units({ w: k.w, h: k.h, mode: 'compare', total: 100, shape: 'square', unitLabel: '每格 = 1 张，涂色为没收到', unit: ' 张',
+    panels: [{ t: '本市', v: 2 }, { t: '外省', v: 9 }, { t: '海岛', v: 16 }, { t: '海外', v: 43, hot: true }] }),
+  note: '虚构场景。每个去处各寄 100 张，60 天内没有回信的记为没收到。', brand: '示例',
+});
+</script>
+</body>
+</html>
